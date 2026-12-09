@@ -40,6 +40,7 @@ you can switch back at any time.
 | **Two taps to lock**            | Tap the empty home screen twice. A small count shows today's unlocks.                  |
 | **Black and white, everywhere** | One switch drains the colour from every app on the phone.                              |
 | **Three looks**                 | Black, white or purple.                                                                |
+| **A quiet fractal** | A faint Julia set behind the words, turning once around in a day. Switch it off under **Background**. |
 | **Nothing leaves the phone**    | No account, no ads, no analytics, no internet permission.                              |
 
 ## Install
