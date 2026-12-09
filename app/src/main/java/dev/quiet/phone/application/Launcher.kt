@@ -6,6 +6,7 @@ import dev.quiet.phone.domain.AppId
 import dev.quiet.phone.domain.AppSearch
 import dev.quiet.phone.domain.Clock
 import dev.quiet.phone.domain.HomeRepository
+import dev.quiet.phone.domain.Intention
 import dev.quiet.phone.domain.Mode
 import dev.quiet.phone.domain.NightSchedule
 import dev.quiet.phone.domain.RulesRepository
@@ -40,6 +41,12 @@ class Launcher(
         get() = home.look
         set(value) {
             home.look = value
+        }
+
+    var intentionStays: Boolean
+        get() = home.intentionStays
+        set(value) {
+            home.intentionStays = value
         }
 
     val unlocksToday: Int get() = usage.unlocksToday
@@ -104,6 +111,20 @@ class Launcher(
     }
 
     fun rename(app: App, name: String?) = home.rename(app.id, name)
+
+    // ---- intention ----
+
+    /** The line of intent to show now, or null: none written, or yesterday's and it does not stay. */
+    fun intention(): String? = home.intention?.takeIf { it.shows(clock.now(), home.intentionStays) }?.text
+
+    /** Writes the line of intent for today. An empty line takes it away. */
+    fun intend(text: String) {
+        val line = text.replace('\n', ' ').trim()
+        home.intention = when {
+            line.isEmpty() -> null
+            else -> Intention(line, clock.nextMidnight())
+        }
+    }
 
     // ---- friction ----
 

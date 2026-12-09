@@ -37,6 +37,8 @@ you can switch back at any time.
 | **Blocks you cannot undo**      | Block an app for 1 hour, 2 hours, 24 hours or 7 days.                                                 |
 | **Night mode**                  | In the hours you set, only the phone and the clock are left and the screen goes dark.                 |
 | **Your own names**              | Rename any app. "instagram" can become "do you need this?".                                           |
+| **One line of intent**          | Write what today is for. It sits under the clock and clears itself at midnight.                       |
+| **Notes from the search field** | Start a line with a full stop, such as ".buy oat milk", and it is kept as a note.                     |
 | **Two taps to lock**            | Tap the empty home screen twice. A small count shows today's unlocks.                                 |
 | **Black and white, everywhere** | One switch drains the colour from every app on the phone.                                             |
 | **Three looks**                 | Black, white or purple.                                                                               |
@@ -65,10 +67,19 @@ To go back: Settings › Apps › Default apps › Home app, and pick the old on
 | Tap the time / the date    | Alarms / calendar                                                                          |
 | Tap the empty screen twice | Lock the phone                                                                             |
 | Hold an app                | Its menu: add to home, rename, pause, daily allowance, block, keep in quiet mode           |
+| A full stop, then words    | A note instead of a search. Enter keeps it. Read and delete notes in the options.          |
+| Tap the line of intent     | Change it. Write the first one from the options.                                           |
 | Hold the empty screen      | Options: quiet mode, basic apps, night mode, silenced notifications, look, black and white |
 
 The line under the date shows the mode, the battery and how many times you
 unlocked the phone today.
+
+Under it sits your **line of intent**, if you wrote one: a few words on what
+today is for. It clears itself at midnight. To keep it until you change it,
+switch **Intent** in the options to _stays until changed_.
+
+**Notes** are kept on the phone only. They are listed under **Notes** in the
+options; tap one to delete it.
 
 ## Quiet mode
 

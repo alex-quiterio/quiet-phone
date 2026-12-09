@@ -39,7 +39,9 @@ import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextClock
 import android.widget.TextView
+import android.widget.Toast
 import dev.quiet.phone.application.Launcher
+import dev.quiet.phone.application.Notebook
 import dev.quiet.phone.domain.Allowance
 import dev.quiet.phone.domain.App
 import dev.quiet.phone.domain.Mode
@@ -61,9 +63,11 @@ private class Entry(val text: String, val action: () -> Unit)
  */
 class HomeActivity : Activity() {
     private lateinit var launcher: Launcher
+    private lateinit var notebook: Notebook
     private lateinit var look: Look
     private lateinit var home: LinearLayout
     private lateinit var status: TextView
+    private lateinit var intention: TextView
     private lateinit var favourites: LinearLayout
     private lateinit var hint: TextView
     private lateinit var drawer: LinearLayout
@@ -93,6 +97,7 @@ class HomeActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         launcher = quiet.launcher
+        notebook = quiet.notebook
         look = Look.chosen(this)
         setTheme(look.style)
         super.onCreate(savedInstanceState)
@@ -259,6 +264,18 @@ class HomeActivity : Activity() {
             caps(look.dim)
             setPadding(dp(4), dp(6), 0, 0)
         }
+        // The line of intent. Tap it to change it.
+        intention = TextView(this).apply {
+            style(18f, look.fg)
+            setPadding(dp(4), dp(20), 0, 0)
+            visibility = View.GONE
+            setOnClickListener {
+                if (SystemClock.uptimeMillis() > ignoreClicksUntil) {
+                    writeIntention()
+                }
+            }
+            soften()
+        }
         favourites = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(4), dp(64), 0, 0)
@@ -270,6 +287,7 @@ class HomeActivity : Activity() {
         home.addView(time, WRAP, WRAP)
         home.addView(date, WRAP, WRAP)
         home.addView(status, WRAP, WRAP)
+        home.addView(intention, WRAP, WRAP)
         home.addView(favourites, MATCH, WRAP)
         home.addView(View(this), LinearLayout.LayoutParams(MATCH, 0, 1f))
         home.addView(hint, WRAP, WRAP)
@@ -301,9 +319,13 @@ class HomeActivity : Activity() {
 
                 override fun afterTextChanged(s: Editable?) = filter()
             })
-            // Enter opens the first match.
+            // Enter opens the first match, or keeps the line as a note.
             setOnEditorActionListener { _, _, _ ->
-                shown.firstOrNull()?.let { open(it) }
+                if (notebook.isNote(text.toString())) {
+                    writeNote(text.toString())
+                } else {
+                    shown.firstOrNull()?.let { open(it) }
+                }
                 true
             }
         }
@@ -387,8 +409,24 @@ class HomeActivity : Activity() {
             .withEndAction(null)
     }
 
-    /** The small line under the date: the mode, the battery and today's unlocks. */
+    /**
+     * The small line under the date: the mode, the battery and today's
+     * unlocks. Under it the line of intent, which is gone after midnight
+     * unless it stays.
+     */
     private fun renderStatus() {
+        val line = launcher.intention()
+        intention.text = line
+        intention.setTextColor(
+            when (launcher.mode()) {
+                Mode.NIGHT -> look.dim
+                else -> look.fg
+            }
+        )
+        intention.visibility = when (line) {
+            null -> View.GONE
+            else -> View.VISIBLE
+        }
         val parts = mutableListOf(
             when (launcher.mode()) {
                 Mode.NIGHT -> "night"
@@ -481,7 +519,11 @@ class HomeActivity : Activity() {
 
     private fun filter() {
         val query = search.text.toString()
-        shown = launcher.search(apps, query)
+        // A line that starts with a full stop is a note, not a search.
+        shown = when {
+            notebook.isNote(query) -> emptyList()
+            else -> launcher.search(apps, query)
+        }
         adapter.notifyDataSetChanged()
         // One match left: there is nothing more to choose, so open it.
         if (query.isNotBlank() && shown.size == 1 && drawerOpen) {
@@ -501,6 +543,63 @@ class HomeActivity : Activity() {
             )
             else -> open(app.id)
         }
+    }
+
+    // ---- intention and notes ----
+
+    private fun writeIntention() {
+        val field = EditText(this).apply {
+            setText(launcher.intention().orEmpty())
+            setSelection(text.length)
+            isSingleLine = true
+            hint = "finish the report"
+        }
+        val box = FrameLayout(this).apply {
+            setPadding(dp(20), dp(8), dp(20), 0)
+            addView(field, MATCH, WRAP)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("One line of intent")
+            .setView(box)
+            .setPositiveButton("Save") { _, _ ->
+                launcher.intend(field.text.toString())
+                renderStatus()
+            }
+            .setNeutralButton("Clear") { _, _ ->
+                launcher.intend("")
+                renderStatus()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun writeNote(line: String) {
+        if (notebook.write(line)) {
+            Toast.makeText(this, "Note kept", Toast.LENGTH_SHORT).show()
+            showHome()
+        }
+    }
+
+    /** Every note, newest first. Tap one to delete it. */
+    private fun showNotes() {
+        val notes = notebook.all()
+        AlertDialog.Builder(this)
+            .setTitle("Notes")
+            .setItems(notes.toTypedArray()) { _, index ->
+                menu(
+                    notes[index],
+                    listOf(
+                        Entry("Delete") {
+                            notebook.delete(index)
+                            if (notebook.all().isNotEmpty()) {
+                                showNotes()
+                            }
+                        }
+                    )
+                )
+            }
+            .setNegativeButton("Close", null)
+            .show()
     }
 
     // ---- menus ----
@@ -674,6 +773,26 @@ class HomeActivity : Activity() {
         }
         if (launcher.blocks().isNotEmpty()) {
             entries += Entry("Blocked apps") { showBlocked() }
+        }
+        val notes = notebook.all().size
+        if (notes > 0) {
+            entries += Entry("Notes ($notes)") { showNotes() }
+        }
+        entries += Entry(
+            when (launcher.intention()) {
+                null -> "Write a line of intent"
+                else -> "Change the line of intent"
+            }
+        ) { writeIntention() }
+        val stays = launcher.intentionStays
+        entries += Entry(
+            when {
+                stays -> "Intent: stays until changed"
+                else -> "Intent: clears at midnight"
+            }
+        ) {
+            launcher.intentionStays = !stays
+            renderStatus()
         }
         val night = launcher.night
         entries += Entry(

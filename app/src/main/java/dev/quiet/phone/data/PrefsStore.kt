@@ -7,7 +7,9 @@ import dev.quiet.phone.domain.Allowance
 import dev.quiet.phone.domain.AppId
 import dev.quiet.phone.domain.Clock
 import dev.quiet.phone.domain.HomeRepository
+import dev.quiet.phone.domain.Intention
 import dev.quiet.phone.domain.NightSchedule
+import dev.quiet.phone.domain.NotesRepository
 import dev.quiet.phone.domain.Rules
 import dev.quiet.phone.domain.RulesRepository
 import dev.quiet.phone.domain.SilencedLog
@@ -18,6 +20,7 @@ class PrefsStore(context: Context, private val clock: Clock) :
     RulesRepository,
     HomeRepository,
     UsageRepository,
+    NotesRepository,
     SilencedLog {
     private val prefs = context.getSharedPreferences("quiet", Context.MODE_PRIVATE)
     private val names = context.getSharedPreferences("quiet_names", Context.MODE_PRIVATE)
@@ -105,6 +108,17 @@ class PrefsStore(context: Context, private val clock: Clock) :
         get() = prefs.getBoolean(FRACTAL, true)
         set(value) = prefs.edit().putBoolean(FRACTAL, value).apply()
 
+    override var intention: Intention?
+        get() = prefs.getString(INTENTION, null)?.let { Intention(it, prefs.getLong(INTENTION_UNTIL, 0)) }
+        set(value) = prefs.edit()
+            .putString(INTENTION, value?.text)
+            .putLong(INTENTION_UNTIL, value?.until ?: 0)
+            .apply()
+
+    override var intentionStays: Boolean
+        get() = prefs.getBoolean(INTENTION_STAYS, false)
+        set(value) = prefs.edit().putBoolean(INTENTION_STAYS, value).apply()
+
     override fun nameOf(app: AppId): String? = names.getString(app.value, null)
 
     override fun rename(app: AppId, name: String?) {
@@ -155,6 +169,21 @@ class PrefsStore(context: Context, private val clock: Clock) :
         }
     }
 
+    // ---- notes ----
+
+    override fun notes(): List<String> = prefs.getString(NOTES, null).orEmpty().split('\n').filter { it.isNotEmpty() }
+
+    private fun putNotes(notes: List<String>) = prefs.edit().putString(NOTES, notes.joinToString("\n")).apply()
+
+    override fun keep(note: String) {
+        val clean = note.replace('\n', ' ').trim()
+        if (clean.isNotEmpty()) {
+            putNotes(listOf(clean) + notes())
+        }
+    }
+
+    override fun drop(index: Int) = putNotes(notes().filterIndexed { place, _ -> place != index })
+
     // ---- silenced notifications ----
 
     override fun all(): List<String> = prefs.getString(SILENCED, null).orEmpty().split('\n').filter { it.isNotEmpty() }
@@ -181,6 +210,10 @@ class PrefsStore(context: Context, private val clock: Clock) :
         const val PAUSED = "paused"
         const val LOOK = "look"
         const val FRACTAL = "fractal"
+        const val INTENTION = "intention"
+        const val INTENTION_UNTIL = "intentionUntil"
+        const val INTENTION_STAYS = "intentionStays"
+        const val NOTES = "notes"
         const val SILENCED = "filtered"
         const val DATE = "date"
         const val UNLOCKS = "unlocks"

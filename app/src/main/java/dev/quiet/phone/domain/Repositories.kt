@@ -34,6 +34,12 @@ interface HomeRepository {
     /** Whether the home screen has its fractal background. */
     var fractal: Boolean
 
+    /** The line of intent under the clock, or null when there is none. */
+    var intention: Intention?
+
+    /** Whether the intention stays until changed. Otherwise it clears itself at midnight. */
+    var intentionStays: Boolean
+
     /** The user's own name for an app, or null to use the app's. */
     fun nameOf(app: AppId): String?
 
@@ -56,6 +62,16 @@ interface UsageRepository {
     fun usedToday(packageName: String): Long
 
     fun addUsage(packageName: String, millis: Long)
+}
+
+/** The notes written in the search field, newest first. */
+interface NotesRepository {
+    fun notes(): List<String>
+
+    fun keep(note: String)
+
+    /** Deletes the note at this place in the list. */
+    fun drop(index: Int)
 }
 
 /** The notifications Quiet dismissed, newest first. */

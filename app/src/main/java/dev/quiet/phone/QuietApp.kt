@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.SystemClock
 import dev.quiet.phone.application.AllowanceTracker
 import dev.quiet.phone.application.Launcher
+import dev.quiet.phone.application.Notebook
 import dev.quiet.phone.application.NotificationFilter
 import dev.quiet.phone.data.DeviceClock
 import dev.quiet.phone.data.InstalledApps
@@ -21,6 +22,7 @@ class QuietApp : Application() {
 
     val installed by lazy { InstalledApps(this, store) }
     val launcher by lazy { Launcher(store, store, store, clock) }
+    val notebook by lazy { Notebook(store) }
     val notifications by lazy { NotificationFilter(store, store, clock) }
     val tracker by lazy { AllowanceTracker(store, store, clock) { SystemClock.elapsedRealtime() } }
 }
