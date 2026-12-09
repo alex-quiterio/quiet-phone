@@ -6,11 +6,7 @@ import dev.quiet.phone.domain.RulesRepository
 import dev.quiet.phone.domain.SilencedLog
 
 /** Decides which notifications are dismissed, and remembers the ones that were. */
-class NotificationFilter(
-    private val rules: RulesRepository,
-    private val log: SilencedLog,
-    private val clock: Clock
-) {
+class NotificationFilter(private val rules: RulesRepository, private val log: SilencedLog, private val clock: Clock) {
     fun silences(incoming: Incoming): Boolean = rules.rules().silences(incoming, clock.now())
 
     /** Notes a dismissed notification: the app, and its title when it has one. */

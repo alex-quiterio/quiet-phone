@@ -27,20 +27,20 @@ you can switch back at any time.
 
 ## What it does
 
-| | |
-| --- | --- |
-| **Words, not icons** | The time, the date and up to six apps you chose. |
-| **Quiet mode** | Only your basic apps are shown: calls, texts, camera, maps, calendar. |
-| **Silenced notifications** | Notifications from every other app are dismissed as they arrive. Read the list later. |
-| **A pause before opening** | A marked app waits 10 seconds before it opens. |
-| **A daily allowance** | 5, 15, 30 or 60 minutes of an app a day. Then it closes and is blocked until midnight. |
-| **Blocks you cannot undo** | Block an app for 1 hour, 2 hours, 24 hours or 7 days. |
-| **Night mode** | In the hours you set, only the phone and the clock are left and the screen goes dark. |
-| **Your own names** | Rename any app. "instagram" can become "do you need this?". |
-| **Two taps to lock** | Tap the empty home screen twice. A small count shows today's unlocks. |
-| **Black and white, everywhere** | One switch drains the colour from every app on the phone. |
-| **Three looks** | Black, white or purple. |
-| **Nothing leaves the phone** | No account, no ads, no analytics, no internet permission. |
+|                                 |                                                                                        |
+| ------------------------------- | -------------------------------------------------------------------------------------- |
+| **Words, not icons**            | The time, the date and up to six apps you chose.                                       |
+| **Quiet mode**                  | Only your basic apps are shown: calls, texts, camera, maps, calendar.                  |
+| **Silenced notifications**      | Notifications from every other app are dismissed as they arrive. Read the list later.  |
+| **A pause before opening**      | A marked app waits 10 seconds before it opens.                                         |
+| **A daily allowance**           | 5, 15, 30 or 60 minutes of an app a day. Then it closes and is blocked until midnight. |
+| **Blocks you cannot undo**      | Block an app for 1 hour, 2 hours, 24 hours or 7 days.                                  |
+| **Night mode**                  | In the hours you set, only the phone and the clock are left and the screen goes dark.  |
+| **Your own names**              | Rename any app. "instagram" can become "do you need this?".                            |
+| **Two taps to lock**            | Tap the empty home screen twice. A small count shows today's unlocks.                  |
+| **Black and white, everywhere** | One switch drains the colour from every app on the phone.                              |
+| **Three looks**                 | Black, white or purple.                                                                |
+| **Nothing leaves the phone**    | No account, no ads, no analytics, no internet permission.                              |
 
 ## Install
 
@@ -56,15 +56,15 @@ To go back: Settings › Apps › Default apps › Home app, and pick the old on
 
 ## How to use it
 
-| Do this | To get this |
-| --- | --- |
-| Swipe up | The app list, with the keyboard open. Type a few letters; when one app is left it opens. |
-| Swipe down | Notifications |
-| Swipe left / right | Camera / phone |
-| Tap the time / the date | Alarms / calendar |
-| Tap the empty screen twice | Lock the phone |
-| Hold an app | Its menu: add to home, rename, pause, daily allowance, block, keep in quiet mode |
-| Hold the empty screen | Options: quiet mode, basic apps, night mode, silenced notifications, look, black and white |
+| Do this                    | To get this                                                                                |
+| -------------------------- | ------------------------------------------------------------------------------------------ |
+| Swipe up                   | The app list, with the keyboard open. Type a few letters; when one app is left it opens.   |
+| Swipe down                 | Notifications                                                                              |
+| Swipe left / right         | Camera / phone                                                                             |
+| Tap the time / the date    | Alarms / calendar                                                                          |
+| Tap the empty screen twice | Lock the phone                                                                             |
+| Hold an app                | Its menu: add to home, rename, pause, daily allowance, block, keep in quiet mode           |
+| Hold the empty screen      | Options: quiet mode, basic apps, night mode, silenced notifications, look, black and white |
 
 The line under the date shows the mode, the battery and how many times you
 unlocked the phone today.
@@ -94,11 +94,11 @@ mode hides the other apps; it does not stop one that is already open.
 
 ## The switches Android asks for
 
-| Switch | What needs it |
-| --- | --- |
-| Home app | Everything |
-| Notification access | Dismissing notifications |
-| Accessibility | Two-tap lock, unlock count, daily allowances, and sending a blocked app back to the home screen |
+| Switch              | What needs it                                                                                   |
+| ------------------- | ----------------------------------------------------------------------------------------------- |
+| Home app            | Everything                                                                                      |
+| Notification access | Dismissing notifications                                                                        |
+| Accessibility       | Two-tap lock, unlock count, daily allowances, and sending a blocked app back to the home screen |
 
 Quiet uses accessibility only to lock the phone and to see which app is in
 front. It does not read what is on the screen.
@@ -126,12 +126,12 @@ for quiet mode, and no work-profile apps.
 Domain-driven, in layers under `app/src/main/java/dev/quiet/phone`. Each
 layer only knows the ones above it in this table.
 
-| Folder | What is in it |
-| --- | --- |
-| `domain` | The rules, in plain Kotlin with no Android: apps, modes, the night schedule, blocks, allowances, which notifications are silenced. Also the interfaces for what must be stored. |
-| `application` | The use cases: `Launcher` (the home screen), `NotificationFilter`, `AllowanceTracker`. |
-| `data`, `system` | Android adapters: storage, the installed-apps list, the notification listener and the accessibility service. |
-| `ui` | The two screens and the three looks. |
+| Folder           | What is in it                                                                                                                                                                   |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `domain`         | The rules, in plain Kotlin with no Android: apps, modes, the night schedule, blocks, allowances, which notifications are silenced. Also the interfaces for what must be stored. |
+| `application`    | The use cases: `Launcher` (the home screen), `NotificationFilter`, `AllowanceTracker`.                                                                                          |
+| `data`, `system` | Android adapters: storage, the installed-apps list, the notification listener and the accessibility service.                                                                    |
+| `ui`             | The two screens and the three looks.                                                                                                                                            |
 
 `QuietApp.kt` wires the layers together. The domain and the use cases have
 unit tests under `app/src/test`.

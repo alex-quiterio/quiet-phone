@@ -32,8 +32,7 @@ data class Rules(
     /** The blocks that have not run out yet. */
     fun blocks(at: Moment): Map<AppId, Long> = blockedUntil.filterValues { it > at.millis }
 
-    fun isBlocked(packageName: String, at: Moment): Boolean =
-        blocks(at).keys.any { it.packageName == packageName }
+    fun isBlocked(packageName: String, at: Moment): Boolean = blocks(at).keys.any { it.packageName == packageName }
 
     /** The apps that can be opened: never a blocked one, and fewer in quiet and night mode. */
     fun available(apps: List<App>, at: Moment): List<App> {
