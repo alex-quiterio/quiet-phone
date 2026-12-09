@@ -1,0 +1,6 @@
+<resources>
+    <!-- Dark navigation-bar buttons on the white look: Android 8.1 and newer. -->
+    <style name="Quiet.White" parent="Quiet.WhiteBase">
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+</resources>

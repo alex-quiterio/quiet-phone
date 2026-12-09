@@ -70,12 +70,19 @@ class PauseActivity : Activity() {
 
         timer = object : CountDownTimer(Store.PAUSE_SECONDS * 1000L, 250) {
             override fun onTick(left: Long) {
-                count.text = ((left + 999) / 1000).toString()
+                val now = ((left + 999) / 1000).toString()
+                if (count.text.toString() == now) return
+                // Each number breathes in.
+                count.text = now
+                count.alpha = 0.25f
+                count.animate().alpha(1f).setDuration(600)
             }
 
             override fun onFinish() {
                 count.text = "0"
+                open.alpha = 0f
                 open.visibility = View.VISIBLE
+                open.animate().alpha(1f).setDuration(500)
             }
         }.start()
     }

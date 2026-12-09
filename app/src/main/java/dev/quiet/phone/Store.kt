@@ -1,9 +1,11 @@
 package dev.quiet.phone
 
+import android.app.ActivityOptions
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.os.Bundle
 import android.text.format.DateFormat
 import java.util.Calendar
 
@@ -212,8 +214,13 @@ fun Context.launch(component: ComponentName) {
         .setComponent(component)
         .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED)
     try {
-        startActivity(intent)
+        startActivity(intent, fade())
     } catch (e: Exception) {
         // The app was removed or disabled since the list was read.
     }
 }
+
+/** Screens open with a plain fade instead of the system's zoom. */
+fun Context.fade(): Bundle = ActivityOptions
+    .makeCustomAnimation(this, android.R.anim.fade_in, android.R.anim.fade_out)
+    .toBundle()

@@ -101,3 +101,13 @@ schedule for quiet mode.
 ## Going back
 
 Settings › Apps › Default apps › Home app, and pick the old launcher.
+
+## Code style
+
+- **ktlint** checks and formats the Kotlin code.
+- **Android Lint** catches Android-specific mistakes.
+- **Prettier** formats the web page, this file and the workflows.
+
+All three run on every push. To fix style findings without installing
+anything, open the Actions tab, pick **Format**, and press **Run workflow**:
+it formats everything and commits the result.

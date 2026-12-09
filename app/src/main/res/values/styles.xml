@@ -16,13 +16,14 @@
     </style>
 
     <!-- White. -->
-    <style name="Quiet.White" parent="android:Theme.Material.Light.NoActionBar">
+    <style name="Quiet.White" parent="Quiet.WhiteBase" />
+
+    <style name="Quiet.WhiteBase" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/white_bg</item>
         <item name="android:colorBackground">@color/white_bg</item>
         <item name="android:statusBarColor">@color/white_bg</item>
         <item name="android:navigationBarColor">@color/white_bg</item>
         <item name="android:windowLightStatusBar">true</item>
-        <item name="android:windowLightNavigationBar">true</item>
         <item name="android:colorAccent">@color/white_fg</item>
         <item name="android:alertDialogTheme">@style/QuietDialog.White</item>
         <item name="android:windowAnimationStyle">@null</item>

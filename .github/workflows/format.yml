@@ -1,0 +1,36 @@
+name: Format
+
+# Run by hand from the Actions tab: formats the Kotlin code with ktlint and
+# everything else with Prettier, then commits the result to the branch.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  format:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
+      - name: Format Kotlin
+        run: gradle ktlintFormat --no-daemon --continue || true
+      - name: Format the web page, docs and workflows
+        run: npx --yes prettier@3 --write .
+      - name: Commit
+        run: |
+          if git diff --quiet; then
+            echo "Nothing to format."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Format with ktlint and Prettier"
+          git push

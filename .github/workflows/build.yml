@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
-    paths-ignore: ["docs/**", "README.md"]
   pull_request:
   workflow_dispatch:
 
@@ -31,6 +30,25 @@ jobs:
         with:
           name: quiet-apk
           path: quiet.apk
+
+  # Style and Android checks. To fix style findings, run the Format workflow.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.11.1
+      - name: Kotlin style (ktlint)
+        run: gradle ktlintCheck --no-daemon
+      - name: Android Lint
+        run: gradle lintDebug --no-daemon
+      - name: Web page, docs and workflows (Prettier)
+        run: npx --yes prettier@3 --check .
 
   # Installs the APK on an emulator, opens each screen and keeps a
   # screenshot of it. Fails if the app crashes.
@@ -65,7 +83,7 @@ jobs:
   # download button on the website points at.
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: smoke
+    needs: [smoke, lint]
     runs-on: ubuntu-latest
     permissions:
       contents: write

@@ -1,5 +1,8 @@
 package dev.quiet.phone
 
+import android.animation.ObjectAnimator
+import android.animation.StateListAnimator
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.BroadcastReceiver
@@ -30,6 +33,8 @@ import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
+import android.view.animation.AccelerateInterpolator
+import android.view.animation.DecelerateInterpolator
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.widget.BaseAdapter
@@ -66,6 +71,7 @@ class HomeActivity : Activity() {
     private var shown: List<App> = emptyList()
     private var ignoreClicksUntil = 0L
     private var night = false
+    private var drawerOpen = false
 
     /** Each minute: the battery, the unlock count, and whether night has begun or ended. */
     private val minute = object : BroadcastReceiver() {
@@ -152,6 +158,11 @@ class HomeActivity : Activity() {
         }
         renderStatus()
         loadApps()
+        if (!drawerOpen) {
+            home.alpha = 0f
+            home.animate().alpha(1f).translationY(0f).setStartDelay(0).setDuration(320)
+                .setInterpolator(DecelerateInterpolator()).withEndAction(null)
+        }
     }
 
     override fun onPause() {
@@ -172,7 +183,7 @@ class HomeActivity : Activity() {
     }
 
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
-        if (home.visibility == View.VISIBLE) gestures.onTouchEvent(ev)
+        if (!drawerOpen) gestures.onTouchEvent(ev)
         return super.dispatchTouchEvent(ev)
     }
 
@@ -191,12 +202,14 @@ class HomeActivity : Activity() {
             typeface = Typeface.create("sans-serif-thin", Typeface.NORMAL)
             letterSpacing = -0.03f
             setOnClickListener { tryStart(Intent(AlarmClock.ACTION_SHOW_ALARMS)) }
+            soften()
         }
         val date = TextClock(this).apply {
             format12Hour = "EEEE d MMMM"
             format24Hour = "EEEE d MMMM"
             caps(look.fg)
             setPadding(dp(4), dp(8), 0, 0)
+            soften()
             setOnClickListener {
                 tryStart(
                     Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_APP_CALENDAR)
@@ -253,6 +266,11 @@ class HomeActivity : Activity() {
         list = ListView(this).apply {
             divider = null
             isVerticalScrollBarEnabled = false
+            // The words dim themselves when pressed; no grey box behind them.
+            setSelector(android.R.color.transparent)
+            // Rows fade out at the top and bottom edge instead of being cut off.
+            isVerticalFadingEdgeEnabled = true
+            setFadingEdgeLength(dp(40))
             adapter = this@HomeActivity.adapter
             setOnItemClickListener { _, _, position, _ -> open(shown[position]) }
             setOnItemLongClickListener { _, _, position, _ -> showAppMenu(shown[position]); true }
@@ -262,20 +280,56 @@ class HomeActivity : Activity() {
     }
 
     private fun showHome() {
+        if (!drawerOpen) return
         Log.d(TAG, "showHome")
+        drawerOpen = false
         keyboard().hideSoftInputFromWindow(search.windowToken, 0)
-        drawer.visibility = View.GONE
-        home.visibility = View.VISIBLE
+        swap(show = home, hide = drawer, upwards = false)
         search.text.clear()
     }
 
     private fun showDrawer() {
+        if (drawerOpen) return
         Log.d(TAG, "showDrawer")
-        home.visibility = View.GONE
-        drawer.visibility = View.VISIBLE
+        drawerOpen = true
         list.setSelection(0)
+        swap(show = drawer, hide = home, upwards = true)
         search.requestFocus()
         search.post { keyboard().showSoftInput(search, 0) }
+    }
+
+    /**
+     * One page slides a little and fades out while the other fades in from
+     * the opposite side: the app list rises from below, home comes back down.
+     */
+    private fun swap(show: View, hide: View, upwards: Boolean) {
+        val shift = dp(32).toFloat() * if (upwards) 1 else -1
+        hide.animate().cancel()
+        show.animate().cancel()
+        hide.animate()
+            .alpha(0f).translationY(-shift)
+            .setStartDelay(0).setDuration(140)
+            .setInterpolator(AccelerateInterpolator())
+            .withEndAction { hide.visibility = View.GONE }
+        show.alpha = 0f
+        show.translationY = shift
+        show.visibility = View.VISIBLE
+        show.animate()
+            .alpha(1f).translationY(0f)
+            .setStartDelay(70).setDuration(280)
+            .setInterpolator(DecelerateInterpolator(2.2f))
+            .withEndAction(null)
+    }
+
+    /** A word dims under the finger and comes back slowly when let go. */
+    private fun View.soften() {
+        stateListAnimator = StateListAnimator().apply {
+            addState(
+                intArrayOf(android.R.attr.state_pressed),
+                ObjectAnimator.ofFloat(this@soften, "alpha", 0.35f).setDuration(70)
+            )
+            addState(intArrayOf(), ObjectAnimator.ofFloat(this@soften, "alpha", 1f).setDuration(260))
+        }
     }
 
     /** The small line under the date: the mode and the battery. */
@@ -412,6 +466,7 @@ class HomeActivity : Activity() {
                     if (SystemClock.uptimeMillis() > ignoreClicksUntil) open(app)
                 }
                 setOnLongClickListener { showFavouriteMenu(app); true }
+                soften()
             }
             favourites.addView(row, WRAP, WRAP)
         }
@@ -431,7 +486,7 @@ class HomeActivity : Activity() {
         }
         adapter.notifyDataSetChanged()
         // One match left: there is nothing more to choose, so open it.
-        if (query.isNotEmpty() && shown.size == 1 && drawer.visibility == View.VISIBLE) {
+        if (query.isNotEmpty() && shown.size == 1 && drawerOpen) {
             open(shown[0])
         }
     }
@@ -443,7 +498,8 @@ class HomeActivity : Activity() {
             in store.paused -> startActivity(
                 Intent(this, PauseActivity::class.java)
                     .putExtra(PauseActivity.EXTRA_COMPONENT, app.key)
-                    .putExtra(PauseActivity.EXTRA_LABEL, app.label)
+                    .putExtra(PauseActivity.EXTRA_LABEL, app.label),
+                fade()
             )
             else -> launch(app.component)
         }
@@ -758,6 +814,7 @@ class HomeActivity : Activity() {
         }
     }
 
+    @SuppressLint("WrongConstant", "PrivateApi")
     private fun expandNotifications() {
         try {
             val service = getSystemService("statusbar")
@@ -806,6 +863,7 @@ class HomeActivity : Activity() {
                 isSingleLine = true
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(0, dp(12), 0, dp(12))
+                soften()
             }
             row.text = shown[position].label.lowercase()
             return row
