@@ -6,10 +6,10 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 
 /**
- * Dismisses notifications from blocked apps, and, while quiet mode is on,
- * from every app outside the basic set. What it dismisses is kept in a
- * short list the user can read later. Runs only after the user gives Quiet
- * notification access in the phone's settings.
+ * Dismisses notifications from blocked apps, and, in quiet mode or at
+ * night, from every app outside the allowed set. What it dismisses is kept
+ * in a short list the user can read later. Runs only after the user gives
+ * Quiet notification access in the phone's settings.
  *
  * Left alone on purpose: calls and alarms, ongoing notifications (music,
  * navigation, a running timer), and system packages that have no icon in
@@ -32,21 +32,20 @@ class QuietListener : NotificationListenerService() {
     override fun onListenerConnected() = sweep()
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
-        if (unwanted(sbn, store.quietMode, store.basicPackages, store.blockedPackages)) dismiss(sbn)
+        if (unwanted(sbn, store.allowedPackages(), store.blockedPackages)) dismiss(sbn)
     }
 
     /** Clears what is already showing, when the rules change. */
     private fun sweep() {
-        val quiet = store.quietMode
-        val basic = store.basicPackages
+        val allowed = store.allowedPackages()
         val blocked = store.blockedPackages
-        if (!quiet && blocked.isEmpty()) return
+        if (allowed == null && blocked.isEmpty()) return
         val active = try {
             activeNotifications
         } catch (e: Exception) {
             null // Not connected yet.
         } ?: return
-        for (sbn in active) if (unwanted(sbn, quiet, basic, blocked)) dismiss(sbn)
+        for (sbn in active) if (unwanted(sbn, allowed, blocked)) dismiss(sbn)
     }
 
     private fun dismiss(sbn: StatusBarNotification) {
@@ -62,8 +61,9 @@ class QuietListener : NotificationListenerService() {
         cancelNotification(sbn.key)
     }
 
+    /** [allowed] is null when nothing but blocked apps is being filtered. */
     private fun unwanted(
-        sbn: StatusBarNotification, quiet: Boolean, basic: Set<String>, blocked: Set<String>
+        sbn: StatusBarNotification, allowed: Set<String>?, blocked: Set<String>
     ): Boolean {
         val pkg = sbn.packageName
         if (pkg == packageName || sbn.isOngoing) return false
@@ -72,7 +72,7 @@ class QuietListener : NotificationListenerService() {
             return false
         }
         if (pkg in blocked) return true
-        if (!quiet || pkg in basic) return false
+        if (allowed == null || pkg in allowed) return false
         // Only apps the user could open themselves; system services stay.
         return packageManager.getLaunchIntentForPackage(pkg) != null
     }

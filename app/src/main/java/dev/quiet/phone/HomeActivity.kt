@@ -2,6 +2,7 @@ package dev.quiet.phone
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
@@ -22,6 +23,7 @@ import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
 import android.text.format.DateFormat
+import android.util.Log
 import android.view.GestureDetector
 import android.view.Gravity
 import android.view.MotionEvent
@@ -63,6 +65,14 @@ class HomeActivity : Activity() {
     private var apps: List<App> = emptyList()
     private var shown: List<App> = emptyList()
     private var ignoreClicksUntil = 0L
+    private var night = false
+
+    /** Each minute: the battery, the unlock count, and whether night has begun or ended. */
+    private val minute = object : BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) {
+            if (store.isNight() != night) refresh() else renderStatus()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         store = Store(this)
@@ -101,6 +111,7 @@ class HomeActivity : Activity() {
                 if (e1 == null) return false
                 val dx = e2.x - e1.x
                 val dy = e2.y - e1.y
+                Log.d(TAG, "fling dx=$dx dy=$dy")
                 val vertical = abs(dy) > abs(dx) * 1.5f
                 val horizontal = abs(dx) > abs(dy) * 1.5f
                 if (maxOf(abs(dx), abs(dy)) < dp(80) || !(vertical || horizontal)) return false
@@ -114,12 +125,38 @@ class HomeActivity : Activity() {
                 return true
             }
         })
+
+        // Two taps on the empty part of the home screen lock the phone. The
+        // listener sits on the home page itself, so taps on the clock or on
+        // an app never reach it.
+        val taps = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
+            override fun onDoubleTap(e: MotionEvent): Boolean {
+                val access = QuietAccess.instance
+                when {
+                    access == null -> askForAccess()
+                    !access.lock() -> note("Not on this phone", "Locking with two taps needs Android 9 or newer.")
+                }
+                return true
+            }
+        })
+        home.setOnTouchListener { _, event -> taps.onTouchEvent(event); false }
     }
 
     override fun onResume() {
         super.onResume()
+        val filter = IntentFilter(Intent.ACTION_TIME_TICK)
+        if (Build.VERSION.SDK_INT >= 33) {
+            registerReceiver(minute, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(minute, filter)
+        }
         renderStatus()
         loadApps()
+    }
+
+    override fun onPause() {
+        unregisterReceiver(minute)
+        super.onPause()
     }
 
     /** The home button was pressed while the launcher was already in front. */
@@ -225,6 +262,7 @@ class HomeActivity : Activity() {
     }
 
     private fun showHome() {
+        Log.d(TAG, "showHome")
         keyboard().hideSoftInputFromWindow(search.windowToken, 0)
         drawer.visibility = View.GONE
         home.visibility = View.VISIBLE
@@ -232,6 +270,7 @@ class HomeActivity : Activity() {
     }
 
     private fun showDrawer() {
+        Log.d(TAG, "showDrawer")
         home.visibility = View.GONE
         drawer.visibility = View.VISIBLE
         list.setSelection(0)
@@ -244,8 +283,19 @@ class HomeActivity : Activity() {
         val battery = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
         val level = battery?.getIntExtra(BatteryManager.EXTRA_LEVEL, -1) ?: -1
         val scale = battery?.getIntExtra(BatteryManager.EXTRA_SCALE, 100) ?: 100
-        val mode = if (store.quietMode) "quiet" else "all apps"
-        status.text = if (level < 0 || scale <= 0) mode else "$mode  ·  ${level * 100 / scale}%"
+        val parts = mutableListOf(
+            when {
+                store.isNight() -> "night"
+                store.quietMode -> "quiet"
+                else -> "all apps"
+            }
+        )
+        if (level >= 0 && scale > 0) parts += "${level * 100 / scale}%"
+        if (QuietAccess.instance != null) {
+            val unlocks = store.unlocks
+            parts += if (unlocks == 1) "1 unlock" else "$unlocks unlocks"
+        }
+        status.text = parts.joinToString("  ·  ")
     }
 
     private fun refresh() {
@@ -262,13 +312,13 @@ class HomeActivity : Activity() {
             val found = packageManager.queryIntentActivities(intent, 0)
                 .filter { it.activityInfo.packageName != packageName }
                 .map {
-                    App(
-                        it.loadLabel(packageManager).toString(),
-                        ComponentName(it.activityInfo.packageName, it.activityInfo.name)
-                    )
+                    val component = ComponentName(it.activityInfo.packageName, it.activityInfo.name)
+                    val own = store.nameOf(component.flattenToString())
+                    App(own ?: it.loadLabel(packageManager).toString(), component)
                 }
                 .sortedBy { it.label.lowercase() }
             val basicPackages = if (store.basic == null) detectBasicPackages() else null
+            if (store.nightPackages == null) store.nightPackages = detectNightPackages()
             runOnUiThread {
                 apps = found
                 if (basicPackages != null) {
@@ -312,22 +362,49 @@ class HomeActivity : Activity() {
         return out
     }
 
-    /** The apps that can be opened now: not blocked, and basic if quiet mode is on. */
+    /** At night only the phone and the clock stay. */
+    private fun detectNightPackages(): Set<String> {
+        val out = mutableSetOf<String>()
+        try {
+            (getSystemService(Context.TELECOM_SERVICE) as? TelecomManager)
+                ?.defaultDialerPackage?.let { out += it }
+        } catch (e: Exception) {
+            // A phone without telephony.
+        }
+        packageManager.resolveActivity(
+            Intent(AlarmClock.ACTION_SHOW_ALARMS), PackageManager.MATCH_DEFAULT_ONLY
+        )?.activityInfo?.packageName?.let { out += it }
+        return out
+    }
+
+    /**
+     * The apps that can be opened now: not blocked; at night only the night
+     * apps; otherwise only the basic apps if quiet mode is on.
+     */
     private fun available(): List<App> {
         val blocked = store.blocked
         val open = apps.filter { it.key !in blocked }
+        if (store.isNight()) {
+            val keep = store.nightPackages.orEmpty()
+            return open.filter { it.component.packageName in keep }
+        }
         if (!store.quietMode) return open
         val basic = store.basic.orEmpty()
         return open.filter { it.key in basic }
     }
 
     private fun renderHome() {
-        val byKey = available().associateBy { it.key }
+        night = store.isNight()
+        // At night the screen is as dark as it goes while Quiet is in front.
+        window.attributes = window.attributes.apply { screenBrightness = if (night) 0.01f else -1f }
+        val now = available()
+        val byKey = now.associateBy { it.key }
         favourites.removeAllViews()
-        val present = store.favourites.mapNotNull { byKey[it] }
+        // At night the home screen is simply the night apps.
+        val present = if (night) now else store.favourites.mapNotNull { byKey[it] }
         for (app in present) {
             val row = TextView(this).apply {
-                style(30f, look.fg)
+                style(30f, if (night) look.dim else look.fg)
                 text = app.label.lowercase()
                 isSingleLine = true
                 setPadding(0, dp(10), 0, dp(10))
@@ -418,6 +495,47 @@ class HomeActivity : Activity() {
         )
     }
 
+    private fun allowanceEntry(app: App): Pair<String, () -> Unit> {
+        val now = store.allowanceOf(app.key)
+        val text = if (now == null) "Daily allowance…" else "Daily allowance: $now min…"
+        return text to {
+            fun set(minutes: Int?) {
+                store.setAllowance(app.key, minutes)
+                if (minutes != null && QuietAccess.instance == null) askForAccess()
+            }
+            menu(
+                "${app.label}: time allowed each day",
+                "5 minutes" to { set(5) },
+                "15 minutes" to { set(15) },
+                "30 minutes" to { set(30) },
+                "1 hour" to { set(60) },
+                "No limit" to { set(null) }
+            )
+        }
+    }
+
+    private fun renameEntry(app: App): Pair<String, () -> Unit> = "Rename" to {
+        val field = EditText(this).apply {
+            setText(app.label)
+            setSelection(text.length)
+            isSingleLine = true
+            hint = "empty for the app's own name"
+        }
+        val box = FrameLayout(this).apply {
+            setPadding(dp(20), dp(8), dp(20), 0)
+            addView(field, MATCH, WRAP)
+        }
+        AlertDialog.Builder(this)
+            .setTitle("Rename")
+            .setView(box)
+            .setPositiveButton("Save") { _, _ ->
+                store.rename(app.key, field.text.toString())
+                loadApps()
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
     private fun infoEntry(app: App): Pair<String, () -> Unit> = "App info" to {
         tryStart(
             Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
@@ -438,9 +556,11 @@ class HomeActivity : Activity() {
         menu(
             app.label,
             homeEntry,
+            renameEntry(app),
             pauseEntry(app),
-            basicEntry(app),
+            allowanceEntry(app),
             blockEntry(app),
+            basicEntry(app),
             infoEntry(app),
             "Uninstall" to {
                 tryStart(
@@ -467,7 +587,9 @@ class HomeActivity : Activity() {
             "Remove from home" to { store.favourites = store.favourites - app.key; renderHome() },
             "Move up" to { move(-1) },
             "Move down" to { move(1) },
+            renameEntry(app),
             pauseEntry(app),
+            allowanceEntry(app),
             blockEntry(app),
             infoEntry(app)
         )
@@ -488,6 +610,12 @@ class HomeActivity : Activity() {
         if (!canSilence()) entries += "Let Quiet silence notifications" to { askToSilence() }
         if (kept > 0) entries += "Silenced notifications ($kept)" to { showFiltered() }
         if (store.blocked.isNotEmpty()) entries += "Blocked apps" to { showBlocked() }
+        val start = store.nightStart
+        entries += (if (start < 0) "Night mode: off"
+        else "Night mode: %02d:00 to %02d:00".format(start, store.nightEnd)) to { chooseNight() }
+        if (QuietAccess.instance == null) {
+            entries += "Turn on lock, unlock count and allowances" to { askForAccess() }
+        }
         entries += "Look: ${look.title.lowercase()}" to {
             menu("Look", *Look.entries.map { choice ->
                 choice.title to { store.look = choice; recreate() }
@@ -497,7 +625,51 @@ class HomeActivity : Activity() {
         else "Make the whole phone black and white") to { setGreyscale(!grey) }
         entries += "Make Quiet the home app" to { tryStart(Intent(Settings.ACTION_HOME_SETTINGS)) }
         entries += "Phone settings" to { tryStart(Intent(Settings.ACTION_SETTINGS)) }
-        menu(if (quiet) "Quiet mode is on" else "Quiet mode is off", *entries.toTypedArray())
+        val title = when {
+            store.isNight() -> "Night mode is on"
+            quiet -> "Quiet mode is on"
+            else -> "Quiet mode is off"
+        }
+        menu(title, *entries.toTypedArray())
+    }
+
+    /** Night mode: when it starts, then when it ends. */
+    private fun chooseNight() {
+        fun from(hour: Int): Pair<String, () -> Unit> = "From %02d:00".format(hour) to {
+            menu(
+                "Until",
+                *listOf(5, 6, 7, 8, 9).map { end ->
+                    "%02d:00".format(end) to {
+                        store.nightStart = hour
+                        store.nightEnd = end
+                        refresh()
+                    }
+                }.toTypedArray()
+            )
+        }
+        menu(
+            "Night mode: only the phone and the clock",
+            "Off" to { store.nightStart = -1; refresh() },
+            from(20), from(21), from(22), from(23), from(0)
+        )
+    }
+
+    private fun askForAccess() {
+        AlertDialog.Builder(this)
+            .setTitle("One switch for three things")
+            .setMessage(
+                "Locking with two taps, the unlock count and daily allowances " +
+                    "all need Quiet switched on under Accessibility. Quiet uses it " +
+                    "only to lock the phone and to see which app is open. It does " +
+                    "not read the screen.\n\n" +
+                    "If the switch is greyed out: open App info for Quiet, tap the " +
+                    "three dots, and choose Allow restricted settings."
+            )
+            .setPositiveButton("Open settings") { _, _ ->
+                tryStart(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            }
+            .setNegativeButton("Not now", null)
+            .show()
     }
 
     /** Tick list of every app: the ticked ones stay in quiet mode. */
@@ -643,5 +815,6 @@ class HomeActivity : Activity() {
     private companion object {
         const val DALTONIZER_ENABLED = "accessibility_display_daltonizer_enabled"
         const val DALTONIZER = "accessibility_display_daltonizer"
+        const val TAG = "Quiet"
     }
 }

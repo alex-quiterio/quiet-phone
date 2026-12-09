@@ -16,7 +16,7 @@ sleep 3
 shot 1-home
 
 # Swipe up: the app list.
-adb shell input swipe 540 1800 540 600 120
+adb shell input swipe 540 1800 540 600 200
 shot 2-apps
 
 # Hold the first app: its menu.
@@ -33,6 +33,8 @@ adb shell input keyevent KEYCODE_BACK
 # The pause screen, opened the way the launcher opens it.
 adb shell am start -W -n dev.quiet.phone/.HomeActivity > /dev/null
 shot 5-home-again
+
+adb logcat -d -s Quiet || true
 
 if adb logcat -d | grep -A 12 "FATAL EXCEPTION"; then
   echo "The app crashed."

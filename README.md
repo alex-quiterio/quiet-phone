@@ -11,11 +11,17 @@ background colour, words instead of icons, no widgets.
 - **Swipe down**: notifications. **Swipe left**: camera. **Swipe right**: phone.
 - **Hold an app** for its menu:
   - add it to home,
+  - rename it ("instagram" can become "do you need this?"),
   - wait 10 seconds before it opens,
-  - keep it in quiet mode,
-  - block it for 1 hour, 2 hours, 24 hours or 7 days. A block cannot be undone.
-- **Hold the home screen** for quiet mode, basic apps, silenced
+  - give it a daily allowance of 5, 15, 30 or 60 minutes; when the time is
+    used up the app closes and is blocked until midnight,
+  - block it for 1 hour, 2 hours, 24 hours or 7 days. A block cannot be undone,
+  - keep it in quiet mode.
+- **Tap the empty home screen twice**: the phone locks.
+- **Hold the home screen** for quiet mode, night mode, basic apps, silenced
   notifications, the look, black and white, and making Quiet the home app.
+- The line under the date shows the mode, the battery and how many times
+  you unlocked the phone today.
 - Tap the time for alarms, the date for the calendar.
 
 ## Quiet mode
@@ -34,6 +40,28 @@ On by default. While it is on:
 Android posts a notification before Quiet can remove it, so a sound or
 vibration can still get through. To stop that too, turn notifications off
 for that app in the phone's settings.
+
+## Night mode
+
+Off by default. Pick the hours, for example 22:00 to 07:00. In those hours
+only the phone and the clock are shown, every other notification is
+dismissed, and the home screen goes as dark as the display allows. Night
+mode hides the other apps; it does not stop one that is already open.
+
+## The three switches Android asks for
+
+| Switch | What needs it |
+| --- | --- |
+| Home app | everything |
+| Notification access | dismissing notifications |
+| Accessibility | two-tap lock, unlock count, daily allowances, and sending a blocked app back to the home screen |
+
+Quiet uses accessibility only to lock the phone and to see which app is in
+front. It does not read what is on the screen.
+
+Android 13 and newer grey out the last two switches for apps installed from
+a file. To allow them: Settings › Apps › Quiet › the three dots › **Allow
+restricted settings**.
 
 ## Looks
 
@@ -67,8 +95,8 @@ Then press the home button and choose **Quiet**, **Always**.
 
 ## Not in it
 
-No reminder while you are inside an app, and no screen-time numbers: both
-need accessibility or usage access, which Quiet does not ask for.
+No reminder while you are inside an app, no screen-time charts, and no
+schedule for quiet mode.
 
 ## Going back
 

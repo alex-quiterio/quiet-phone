@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">Quiet</string>
+    <string name="access_description">Lets Quiet lock the phone when you tap the home screen twice, count how often you unlock it, and see which app is open so it can keep daily allowances and blocks. Quiet does not read what is on the screen.</string>
 </resources>
