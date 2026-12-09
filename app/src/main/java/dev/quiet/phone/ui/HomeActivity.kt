@@ -77,10 +77,12 @@ class HomeActivity : Activity() {
     private var ignoreClicksUntil = 0L
     private var mode = Mode.OPEN
     private var drawerOpen = false
+    private lateinit var fractal: FractalView
 
     /** Each minute: the battery, the unlock count, and whether night has begun or ended. */
     private val minute = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
+            fractal.refresh()
             if (launcher.mode() != mode) {
                 refresh()
             } else {
@@ -103,6 +105,8 @@ class HomeActivity : Activity() {
         }
         buildHome()
         buildDrawer()
+        fractal = FractalView(this, look.fg)
+        root.addView(fractal, MATCH, MATCH)
         root.addView(home, MATCH, MATCH)
         root.addView(drawer, MATCH, MATCH)
         setContentView(root)
@@ -327,6 +331,7 @@ class HomeActivity : Activity() {
             drawerOpen = false
             keyboard().hideSoftInputFromWindow(search.windowToken, 0)
             swap(show = home, hide = drawer, upwards = false)
+            fractal.animate().alpha(1f).setDuration(300)
             search.text.clear()
         }
     }
@@ -336,6 +341,8 @@ class HomeActivity : Activity() {
             drawerOpen = true
             list.setSelection(0)
             swap(show = drawer, hide = home, upwards = true)
+            // Fainter behind the list, which has more to read.
+            fractal.animate().alpha(0.35f).setDuration(300)
             search.requestFocus()
             // A moment later, once the list is on screen and has focus:
             // asked for too early, the keyboard sometimes does not come.
@@ -430,6 +437,10 @@ class HomeActivity : Activity() {
     private fun renderHome() {
         mode = launcher.mode()
         val night = mode == Mode.NIGHT
+        fractal.visibility = when {
+            night || !launcher.fractal -> View.GONE
+            else -> View.VISIBLE
+        }
         // At night the screen is as dark as it goes while Quiet is in front.
         window.attributes = window.attributes.apply {
             screenBrightness = when {
@@ -675,6 +686,16 @@ class HomeActivity : Activity() {
             entries += Entry("Turn on lock, unlock count and allowances") { askForAccess() }
         }
         entries += Entry("Look: ${look.title.lowercase()}") { chooseLook() }
+        val fractalOn = launcher.fractal
+        entries += Entry(
+            when {
+                fractalOn -> "Background: fractal"
+                else -> "Background: plain"
+            }
+        ) {
+            launcher.fractal = !fractalOn
+            renderHome()
+        }
         val grey = isGreyscale()
         entries += Entry(
             when {

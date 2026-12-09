@@ -31,6 +31,9 @@ interface HomeRepository {
     /** The name of the chosen look, or null for the default. */
     var look: String?
 
+    /** Whether the home screen has its fractal background. */
+    var fractal: Boolean
+
     /** The user's own name for an app, or null to use the app's. */
     fun nameOf(app: AppId): String?
 

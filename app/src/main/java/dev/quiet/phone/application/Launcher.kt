@@ -30,6 +30,12 @@ class Launcher(
             rules.night = value
         }
 
+    var fractal: Boolean
+        get() = home.fractal
+        set(value) {
+            home.fractal = value
+        }
+
     var look: String?
         get() = home.look
         set(value) {

@@ -101,6 +101,10 @@ class PrefsStore(context: Context, private val clock: Clock) :
         get() = prefs.getString(LOOK, null)
         set(value) = prefs.edit().putString(LOOK, value).apply()
 
+    override var fractal: Boolean
+        get() = prefs.getBoolean(FRACTAL, true)
+        set(value) = prefs.edit().putBoolean(FRACTAL, value).apply()
+
     override fun nameOf(app: AppId): String? = names.getString(app.value, null)
 
     override fun rename(app: AppId, name: String?) {
@@ -176,6 +180,7 @@ class PrefsStore(context: Context, private val clock: Clock) :
         const val FAVOURITES = "favourites"
         const val PAUSED = "paused"
         const val LOOK = "look"
+        const val FRACTAL = "fractal"
         const val SILENCED = "filtered"
         const val DATE = "date"
         const val UNLOCKS = "unlocks"
