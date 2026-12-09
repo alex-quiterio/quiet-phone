@@ -161,9 +161,15 @@ the APK, tries it on an emulator, and then publishes a GitHub release with
 the APK attached, named with its version (`quiet-0.2.apk`). The download
 links above always point at the newest release.
 
-Each release is signed with a fresh debug key, so to move from one version
-to the next you uninstall Quiet first. A fixed signing key would remove
-that step.
+Every release is signed with the same key, so a new version installs over
+the old one and keeps its settings. The key is kept as two repository
+secrets, `QUIET_KEYSTORE_BASE64` and `QUIET_KEYSTORE_PASSWORD`, and the
+workflow checks each APK's certificate before publishing. Keep a backup of
+the keystore and its password: without them no further update can be
+signed, and everyone would have to uninstall and install again.
+
+Versions up to 0.2 were signed with throwaway debug keys. To move from one
+of those to a newer version, uninstall Quiet once.
 
 ### Building on your own machine
 

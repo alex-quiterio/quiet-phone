@@ -18,9 +18,26 @@ android {
         versionName = (findProperty("versionName") as String?) ?: "dev"
     }
 
+    // Releases are signed with one fixed key, so a new version installs over
+    // the old one. The Release workflow hands the keystore over in these two
+    // environment variables. Without them (a build on your own machine) the
+    // release build is signed with the debug key instead.
+    val keystore: String? = System.getenv("QUIET_KEYSTORE")
+    signingConfigs {
+        if (keystore != null) {
+            create("release") {
+                storeFile = file(keystore)
+                storePassword = System.getenv("QUIET_KEYSTORE_PASSWORD")
+                keyAlias = "quiet"
+                keyPassword = System.getenv("QUIET_KEYSTORE_PASSWORD")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 
