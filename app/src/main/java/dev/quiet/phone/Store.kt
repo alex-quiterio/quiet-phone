@@ -104,8 +104,11 @@ class Store(context: Context) {
     fun nameOf(key: String): String? = names.getString(key, null)
 
     fun rename(key: String, name: String?) {
-        if (name.isNullOrBlank()) names.edit().remove(key).apply()
-        else names.edit().putString(key, name.trim()).apply()
+        if (name.isNullOrBlank()) {
+            names.edit().remove(key).apply()
+        } else {
+            names.edit().putString(key, name.trim()).apply()
+        }
     }
 
     // ---- night mode ----
@@ -152,8 +155,11 @@ class Store(context: Context) {
     fun allowanceOf(key: String): Int? = allowances.getInt(key, 0).takeIf { it > 0 }
 
     fun setAllowance(key: String, minutes: Int?) {
-        if (minutes == null) allowances.edit().remove(key).apply()
-        else allowances.edit().putInt(key, minutes).apply()
+        if (minutes == null) {
+            allowances.edit().remove(key).apply()
+        } else {
+            allowances.edit().putInt(key, minutes).apply()
+        }
     }
 
     private fun allowanceKeys(pkg: String) = allowances.all.keys.filter { it.startsWith("$pkg/") }

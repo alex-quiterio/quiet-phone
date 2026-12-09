@@ -98,8 +98,10 @@ class HomeActivity : Activity() {
             } else {
                 @Suppress("DEPRECATION")
                 v.setPadding(
-                    insets.systemWindowInsetLeft, insets.systemWindowInsetTop,
-                    insets.systemWindowInsetRight, insets.systemWindowInsetBottom
+                    insets.systemWindowInsetLeft,
+                    insets.systemWindowInsetTop,
+                    insets.systemWindowInsetRight,
+                    insets.systemWindowInsetBottom
                 )
             }
             insets
@@ -110,42 +112,49 @@ class HomeActivity : Activity() {
         root.addView(drawer, MATCH, MATCH)
         setContentView(root)
 
-        gestures = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onFling(
-                e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float
-            ): Boolean {
-                if (e1 == null) return false
-                val dx = e2.x - e1.x
-                val dy = e2.y - e1.y
-                Log.d(TAG, "fling dx=$dx dy=$dy")
-                val vertical = abs(dy) > abs(dx) * 1.5f
-                val horizontal = abs(dx) > abs(dy) * 1.5f
-                if (maxOf(abs(dx), abs(dy)) < dp(80) || !(vertical || horizontal)) return false
-                ignoreClicksUntil = SystemClock.uptimeMillis() + 300
-                when {
-                    vertical && dy < 0 -> showDrawer()
-                    vertical -> expandNotifications()
-                    dx < 0 -> tryStart(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
-                    else -> tryStart(Intent(Intent.ACTION_DIAL))
+        gestures = GestureDetector(
+            this,
+            object : GestureDetector.SimpleOnGestureListener() {
+                override fun onFling(e1: MotionEvent?, e2: MotionEvent, velocityX: Float, velocityY: Float): Boolean {
+                    if (e1 == null) return false
+                    val dx = e2.x - e1.x
+                    val dy = e2.y - e1.y
+                    Log.d(TAG, "fling dx=$dx dy=$dy")
+                    val vertical = abs(dy) > abs(dx) * 1.5f
+                    val horizontal = abs(dx) > abs(dy) * 1.5f
+                    if (maxOf(abs(dx), abs(dy)) < dp(80) || !(vertical || horizontal)) return false
+                    ignoreClicksUntil = SystemClock.uptimeMillis() + 300
+                    when {
+                        vertical && dy < 0 -> showDrawer()
+                        vertical -> expandNotifications()
+                        dx < 0 -> tryStart(Intent(MediaStore.INTENT_ACTION_STILL_IMAGE_CAMERA))
+                        else -> tryStart(Intent(Intent.ACTION_DIAL))
+                    }
+                    return true
                 }
-                return true
             }
-        })
+        )
 
         // Two taps on the empty part of the home screen lock the phone. The
         // listener sits on the home page itself, so taps on the clock or on
         // an app never reach it.
-        val taps = GestureDetector(this, object : GestureDetector.SimpleOnGestureListener() {
-            override fun onDoubleTap(e: MotionEvent): Boolean {
-                val access = QuietAccess.instance
-                when {
-                    access == null -> askForAccess()
-                    !access.lock() -> note("Not on this phone", "Locking with two taps needs Android 9 or newer.")
+        val taps = GestureDetector(
+            this,
+            object : GestureDetector.SimpleOnGestureListener() {
+                override fun onDoubleTap(e: MotionEvent): Boolean {
+                    val access = QuietAccess.instance
+                    when {
+                        access == null -> askForAccess()
+                        !access.lock() -> note("Not on this phone", "Locking with two taps needs Android 9 or newer.")
+                    }
+                    return true
                 }
-                return true
             }
-        })
-        home.setOnTouchListener { _, event -> taps.onTouchEvent(event); false }
+        )
+        home.setOnTouchListener { _, event ->
+            taps.onTouchEvent(event)
+            false
+        }
     }
 
     override fun onResume() {
@@ -193,7 +202,10 @@ class HomeActivity : Activity() {
         home = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(32), dp(56), dp(32), dp(24))
-            setOnLongClickListener { showOptions(); true }
+            setOnLongClickListener {
+                showOptions()
+                true
+            }
         }
         val time = TextClock(this).apply {
             format12Hour = "h:mm"
@@ -273,7 +285,10 @@ class HomeActivity : Activity() {
             setFadingEdgeLength(dp(40))
             adapter = this@HomeActivity.adapter
             setOnItemClickListener { _, _, position, _ -> open(shown[position]) }
-            setOnItemLongClickListener { _, _, position, _ -> showAppMenu(shown[position]); true }
+            setOnItemLongClickListener { _, _, position, _ ->
+                showAppMenu(shown[position])
+                true
+            }
         }
         drawer.addView(search, MATCH, WRAP)
         drawer.addView(list, LinearLayout.LayoutParams(MATCH, 0, 1f))
@@ -426,7 +441,8 @@ class HomeActivity : Activity() {
             // A phone without telephony.
         }
         packageManager.resolveActivity(
-            Intent(AlarmClock.ACTION_SHOW_ALARMS), PackageManager.MATCH_DEFAULT_ONLY
+            Intent(AlarmClock.ACTION_SHOW_ALARMS),
+            PackageManager.MATCH_DEFAULT_ONLY
         )?.activityInfo?.packageName?.let { out += it }
         return out
     }
@@ -465,7 +481,10 @@ class HomeActivity : Activity() {
                 setOnClickListener {
                     if (SystemClock.uptimeMillis() > ignoreClicksUntil) open(app)
                 }
-                setOnLongClickListener { showFavouriteMenu(app); true }
+                setOnLongClickListener {
+                    showFavouriteMenu(app)
+                    true
+                }
                 soften()
             }
             favourites.addView(row, WRAP, WRAP)
@@ -476,7 +495,9 @@ class HomeActivity : Activity() {
     private fun filter() {
         val query = search.text.toString().trim().lowercase()
         val visible = available()
-        shown = if (query.isEmpty()) visible else {
+        shown = if (query.isEmpty()) {
+            visible
+        } else {
             val starts = visible.filter { it.label.lowercase().startsWith(query) }
             val contains = visible.filter {
                 val l = it.label.lowercase()
@@ -603,11 +624,15 @@ class HomeActivity : Activity() {
         val favs = store.favourites
         val homeEntry: Pair<String, () -> Unit> = when {
             app.key in favs -> "Remove from home" to {
-                store.favourites = favs - app.key; renderHome()
+                store.favourites = favs - app.key
+                renderHome()
             }
             favs.size >= Store.MAX_FAVOURITES ->
                 "Home is full (${Store.MAX_FAVOURITES} apps)" to { }
-            else -> "Add to home" to { store.favourites = favs + app.key; renderHome() }
+            else -> "Add to home" to {
+                store.favourites = favs + app.key
+                renderHome()
+            }
         }
         menu(
             app.label,
@@ -640,7 +665,10 @@ class HomeActivity : Activity() {
         }
         menu(
             app.label,
-            "Remove from home" to { store.favourites = store.favourites - app.key; renderHome() },
+            "Remove from home" to {
+                store.favourites = store.favourites - app.key
+                renderHome()
+            },
             "Move up" to { move(-1) },
             "Move down" to { move(1) },
             renameEntry(app),
@@ -667,18 +695,34 @@ class HomeActivity : Activity() {
         if (kept > 0) entries += "Silenced notifications ($kept)" to { showFiltered() }
         if (store.blocked.isNotEmpty()) entries += "Blocked apps" to { showBlocked() }
         val start = store.nightStart
-        entries += (if (start < 0) "Night mode: off"
-        else "Night mode: %02d:00 to %02d:00".format(start, store.nightEnd)) to { chooseNight() }
+        entries += (
+            if (start < 0) {
+                "Night mode: off"
+            } else {
+                "Night mode: %02d:00 to %02d:00".format(start, store.nightEnd)
+            }
+            ) to { chooseNight() }
         if (QuietAccess.instance == null) {
             entries += "Turn on lock, unlock count and allowances" to { askForAccess() }
         }
         entries += "Look: ${look.title.lowercase()}" to {
-            menu("Look", *Look.entries.map { choice ->
-                choice.title to { store.look = choice; recreate() }
-            }.toTypedArray())
+            menu(
+                "Look",
+                *Look.entries.map { choice ->
+                    choice.title to {
+                        store.look = choice
+                        recreate()
+                    }
+                }.toTypedArray()
+            )
         }
-        entries += (if (grey) "Give the phone its colours back"
-        else "Make the whole phone black and white") to { setGreyscale(!grey) }
+        entries += (
+            if (grey) {
+                "Give the phone its colours back"
+            } else {
+                "Make the whole phone black and white"
+            }
+            ) to { setGreyscale(!grey) }
         entries += "Make Quiet the home app" to { tryStart(Intent(Settings.ACTION_HOME_SETTINGS)) }
         entries += "Phone settings" to { tryStart(Intent(Settings.ACTION_SETTINGS)) }
         val title = when {
@@ -705,8 +749,15 @@ class HomeActivity : Activity() {
         }
         menu(
             "Night mode: only the phone and the clock",
-            "Off" to { store.nightStart = -1; refresh() },
-            from(20), from(21), from(22), from(23), from(0)
+            "Off" to {
+                store.nightStart = -1
+                refresh()
+            },
+            from(20),
+            from(21),
+            from(22),
+            from(23),
+            from(0)
         )
     }
 
@@ -769,9 +820,8 @@ class HomeActivity : Activity() {
     }
 
     /** True once the user gave Quiet notification access. */
-    private fun canSilence(): Boolean =
-        Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
-            ?.contains(packageName) == true
+    private fun canSilence(): Boolean = Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
+        ?.contains(packageName) == true
 
     private fun askToSilence() {
         AlertDialog.Builder(this)
@@ -789,9 +839,8 @@ class HomeActivity : Activity() {
 
     // ---- system ----
 
-    private fun isGreyscale(): Boolean =
-        Settings.Secure.getInt(contentResolver, DALTONIZER_ENABLED, 0) == 1 &&
-            Settings.Secure.getInt(contentResolver, DALTONIZER, -1) == 0
+    private fun isGreyscale(): Boolean = Settings.Secure.getInt(contentResolver, DALTONIZER_ENABLED, 0) == 1 &&
+        Settings.Secure.getInt(contentResolver, DALTONIZER, -1) == 0
 
     /**
      * Turns the system colour correction to monochrome, which drains the

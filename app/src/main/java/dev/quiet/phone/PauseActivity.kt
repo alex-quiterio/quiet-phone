@@ -30,14 +30,13 @@ class PauseActivity : Activity() {
         }
         val pad = (24 * resources.displayMetrics.density).toInt()
 
-        fun text(size: Float, color: Int, font: String = "sans-serif-light") =
-            TextView(this).apply {
-                textSize = size
-                setTextColor(color)
-                typeface = Typeface.create(font, Typeface.NORMAL)
-                gravity = Gravity.CENTER
-                setPadding(pad, pad / 2, pad, pad / 2)
-            }
+        fun text(size: Float, color: Int, font: String = "sans-serif-light") = TextView(this).apply {
+            textSize = size
+            setTextColor(color)
+            typeface = Typeface.create(font, Typeface.NORMAL)
+            gravity = Gravity.CENTER
+            setPadding(pad, pad / 2, pad, pad / 2)
+        }
 
         val name = text(12f, look.dim, "sans-serif-medium").apply {
             text = intent.getStringExtra(EXTRA_LABEL)

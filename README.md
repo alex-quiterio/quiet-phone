@@ -50,11 +50,11 @@ mode hides the other apps; it does not stop one that is already open.
 
 ## The three switches Android asks for
 
-| Switch | What needs it |
-| --- | --- |
-| Home app | everything |
-| Notification access | dismissing notifications |
-| Accessibility | two-tap lock, unlock count, daily allowances, and sending a blocked app back to the home screen |
+| Switch              | What needs it                                                                                   |
+| ------------------- | ----------------------------------------------------------------------------------------------- |
+| Home app            | everything                                                                                      |
+| Notification access | dismissing notifications                                                                        |
+| Accessibility       | two-tap lock, unlock count, daily allowances, and sending a blocked app back to the home screen |
 
 Quiet uses accessibility only to lock the phone and to see which app is in
 front. It does not read what is on the screen.

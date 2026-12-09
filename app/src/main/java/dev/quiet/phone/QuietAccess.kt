@@ -91,8 +91,7 @@ class QuietAccess : AccessibilityService() {
     }
 
     /** Turns the screen off. False on Android 8, which cannot do it this way. */
-    fun lock(): Boolean =
-        Build.VERSION.SDK_INT >= 28 && performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)
+    fun lock(): Boolean = Build.VERSION.SDK_INT >= 28 && performGlobalAction(GLOBAL_ACTION_LOCK_SCREEN)
 
     private fun switchTo(pkg: String?) {
         flush()

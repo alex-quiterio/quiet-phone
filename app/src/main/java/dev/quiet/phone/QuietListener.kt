@@ -62,9 +62,7 @@ class QuietListener : NotificationListenerService() {
     }
 
     /** [allowed] is null when nothing but blocked apps is being filtered. */
-    private fun unwanted(
-        sbn: StatusBarNotification, allowed: Set<String>?, blocked: Set<String>
-    ): Boolean {
+    private fun unwanted(sbn: StatusBarNotification, allowed: Set<String>?, blocked: Set<String>): Boolean {
         val pkg = sbn.packageName
         if (pkg == packageName || sbn.isOngoing) return false
         val category = sbn.notification.category
