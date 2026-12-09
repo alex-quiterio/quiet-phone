@@ -337,7 +337,20 @@ class HomeActivity : Activity() {
             list.setSelection(0)
             swap(show = drawer, hide = home, upwards = true)
             search.requestFocus()
-            search.post { keyboard().showSoftInput(search, 0) }
+            // A moment later, once the list is on screen and has focus:
+            // asked for too early, the keyboard sometimes does not come.
+            search.postDelayed({ showKeyboard() }, 150)
+        }
+    }
+
+    private fun showKeyboard() {
+        if (drawerOpen) {
+            search.requestFocus()
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                search.windowInsetsController?.show(WindowInsets.Type.ime())
+            } else {
+                keyboard().showSoftInput(search, InputMethodManager.SHOW_IMPLICIT)
+            }
         }
     }
 
