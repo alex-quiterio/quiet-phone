@@ -29,6 +29,9 @@ data class Rules(
         else -> Mode.OPEN
     }
 
+    /** True while any app's notifications are dismissed: in quiet or night mode, or during a block. */
+    fun silencesSome(at: Moment): Boolean = mode(at) != Mode.OPEN || blocks(at).isNotEmpty()
+
     /** The blocks that have not run out yet. */
     fun blocks(at: Moment): Map<AppId, Long> = blockedUntil.filterValues { it > at.millis }
 

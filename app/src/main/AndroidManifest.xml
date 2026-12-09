@@ -9,6 +9,8 @@
 
     <!-- Pull the notification shade down with a swipe on the home screen. -->
     <uses-permission android:name="android.permission.EXPAND_STATUS_BAR" />
+    <!-- Give a notification that stays its vibration back while the others are kept silent. -->
+    <uses-permission android:name="android.permission.VIBRATE" />
     <!-- Uninstall an app from its long-press menu (the system still asks). -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
 

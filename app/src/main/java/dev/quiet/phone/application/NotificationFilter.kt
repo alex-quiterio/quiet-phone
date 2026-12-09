@@ -9,6 +9,9 @@ import dev.quiet.phone.domain.SilencedLog
 class NotificationFilter(private val rules: RulesRepository, private val log: SilencedLog, private val clock: Clock) {
     fun silences(incoming: Incoming): Boolean = rules.rules().silences(incoming, clock.now())
 
+    /** True while any app is silenced at all. */
+    fun silencesSome(): Boolean = rules.rules().silencesSome(clock.now())
+
     /** Notes a dismissed notification: the app, and its title when it has one. */
     fun record(app: String, title: String?) {
         val line = when {

@@ -93,9 +93,10 @@ On by default. While it is on:
   on the phone. Calls, alarms and ongoing notifications such as music or
   navigation are left alone.
 
-Android posts a notification before Quiet can remove it, so a sound or
-vibration can still get through. To stop that too, turn notifications off
-for that app in the phone's settings.
+A silenced app makes no sound and no vibration either. Android would sound
+a notification before Quiet can remove it, so while quiet mode, night mode
+or a block is on, Quiet asks Android to keep every notification silent and
+plays the sound of the ones that stay by itself. Calls ring as before.
 
 ## Night mode
 

@@ -111,4 +111,17 @@ class RulesTest {
         assertEquals(listOf(maps), AppSearch.find(all, " MA "))
         assertEquals(listOf(phone, clock), AppSearch.find(all, "o").sortedBy { all.indexOf(it) })
     }
+
+    @Test
+    fun `something is silenced in quiet mode, at night and during a block`() {
+        assertTrue(rules().silencesSome(noon))
+        assertTrue(rules(quietMode = false, night = NightSchedule(22, 7)).silencesSome(lateEvening))
+        assertTrue(rules(quietMode = false, blockedUntil = mapOf(feed.id to 2_000L)).silencesSome(noon))
+    }
+
+    @Test
+    fun `nothing is silenced with quiet mode off and no block running`() {
+        assertFalse(rules(quietMode = false).silencesSome(noon))
+        assertFalse(rules(quietMode = false, blockedUntil = mapOf(feed.id to 500L)).silencesSome(noon))
+    }
 }
