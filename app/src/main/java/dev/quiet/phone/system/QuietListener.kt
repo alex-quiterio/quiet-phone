@@ -140,9 +140,10 @@ class QuietListener : NotificationListenerService() {
         val notification = sbn.notification
         val again = !first && notification.flags and Notification.FLAG_ONLY_ALERT_ONCE != 0
         val summary = notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
-        val leftToOthers = sbn.isGroup && when (notification.groupAlertBehavior) {
-            Notification.GROUP_ALERT_SUMMARY -> !summary
-            Notification.GROUP_ALERT_CHILDREN -> summary
+        val leftToOthers = when {
+            !sbn.isGroup -> false
+            notification.groupAlertBehavior == Notification.GROUP_ALERT_SUMMARY -> !summary
+            notification.groupAlertBehavior == Notification.GROUP_ALERT_CHILDREN -> summary
             else -> false
         }
         val loud = known &&
