@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en" data-look="black">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quiet — a plain home screen for Android</title>
+<meta name="description" content="Quiet turns an Android phone into a plain tool: words instead of icons, only your basic apps, and no notifications from the rest.">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23fff'/%3E%3C/svg%3E">
+<style>
+  :root { --bg: #000; --fg: #fff; --dim: #8a8a8a; --line: #222; }
+  [data-look="white"]  { --bg: #fff; --fg: #000; --dim: #8a8a8a; --line: #e4e4e4; }
+  [data-look="purple"] { --bg: #120a21; --fg: #e9dfff; --dim: #8f7bb8; --line: #2a1b45; }
+
+  * { box-sizing: border-box; margin: 0; }
+  html { background: var(--bg); color: var(--fg); transition: background .4s, color .4s; }
+  body {
+    font: 300 18px/1.6 -apple-system, "Helvetica Neue", Roboto, "Segoe UI", sans-serif;
+    -webkit-font-smoothing: antialiased;
+    max-width: 1080px; margin: 0 auto; padding: 0 28px;
+  }
+  a { color: inherit; }
+  .caps { font-size: 12px; font-weight: 500; letter-spacing: .18em; text-transform: uppercase; color: var(--dim); }
+
+  header { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; }
+  .mark { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .mark i { width: 10px; height: 10px; border-radius: 50%; background: var(--fg); }
+  .looks { display: flex; gap: 18px; }
+  .looks button {
+    font: inherit; background: none; border: 0; padding: 4px 0; cursor: pointer;
+    color: var(--dim); border-bottom: 1px solid transparent;
+  }
+  .looks button[aria-pressed="true"] { color: var(--fg); border-color: var(--fg); }
+
+  .hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 56px; align-items: center; padding: 56px 0 96px; }
+  h1 { font-size: clamp(44px, 7vw, 84px); font-weight: 200; line-height: 1.02; letter-spacing: -.035em; }
+  .hero p { max-width: 30em; margin: 28px 0 36px; color: var(--dim); }
+  .hero p b { font-weight: 300; color: var(--fg); }
+  .actions { display: flex; flex-wrap: wrap; gap: 28px; align-items: center; }
+  .button {
+    display: inline-block; padding: 14px 28px; border: 1px solid var(--fg); border-radius: 999px;
+    text-decoration: none; transition: background .2s, color .2s;
+  }
+  .button:hover, .button:focus-visible { background: var(--fg); color: var(--bg); }
+  .plain { text-underline-offset: 6px; text-decoration-thickness: 1px; }
+
+  .phone {
+    justify-self: center; width: 280px; aspect-ratio: 9 / 19; padding: 44px 26px 22px;
+    border: 1px solid var(--dim); border-radius: 40px;
+    display: flex; flex-direction: column;
+  }
+  .phone time { font-size: 64px; font-weight: 100; line-height: 1; letter-spacing: -.03em; }
+  .phone .caps { margin-top: 8px; }
+  .phone .date { color: var(--fg); }
+  .phone ul { list-style: none; padding: 0; margin-top: 44px; font-size: 24px; line-height: 1.9; }
+  .phone .foot { margin-top: auto; font-size: 9px; }
+
+  section { border-top: 1px solid var(--line); padding: 72px 0; }
+  h2 { font-size: clamp(28px, 4vw, 40px); font-weight: 200; letter-spacing: -.02em; margin: 10px 0 40px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px 48px; }
+  .grid h3 { font-size: 20px; font-weight: 400; margin-bottom: 8px; }
+  .grid p { color: var(--dim); font-size: 16px; }
+
+  .steps { counter-reset: step; list-style: none; padding: 0; max-width: 34em; }
+  .steps li { counter-increment: step; padding: 14px 0 14px 48px; position: relative; }
+  .steps li::before { content: counter(step); position: absolute; left: 0; color: var(--dim); }
+  .small { color: var(--dim); font-size: 15px; max-width: 40em; margin-top: 28px; }
+
+  footer { border-top: 1px solid var(--line); padding: 36px 0 56px; display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+
+  @media (max-width: 800px) {
+    .hero { grid-template-columns: 1fr; padding-top: 24px; }
+    .grid { grid-template-columns: 1fr; gap: 32px; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+
+<header>
+  <a class="mark caps" href="#top"><i></i>Quiet</a>
+  <div class="looks caps" role="group" aria-label="Look">
+    <button data-set="black" aria-pressed="true">Black</button>
+    <button data-set="white" aria-pressed="false">White</button>
+    <button data-set="purple" aria-pressed="false">Purple</button>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <div>
+      <h1>Your phone,<br>minus the pull.</h1>
+      <p>Quiet is a home screen for Android. <b>Words instead of icons. Only your basic apps. No notifications from the rest.</b> The phone becomes a tool you pick up for a reason and put down again.</p>
+      <div class="actions">
+        <a class="button" href="https://github.com/alex-quiterio/quiet-phone/releases/latest/download/quiet.apk">Download for Android</a>
+        <a class="plain" href="https://github.com/alex-quiterio/quiet-phone">Read the code</a>
+      </div>
+    </div>
+
+    <div class="phone" aria-label="The Quiet home screen: the time, the date and five apps as words">
+      <time id="clock">9:41</time>
+      <div class="caps date" id="date">Wednesday 9 December</div>
+      <div class="caps">quiet · 82%</div>
+      <ul>
+        <li>phone</li>
+        <li>messages</li>
+        <li>camera</li>
+        <li>maps</li>
+        <li>calendar</li>
+      </ul>
+      <div class="caps foot">swipe up for apps</div>
+    </div>
+  </div>
+
+  <section>
+    <div class="caps">What it does</div>
+    <h2>Less on the screen. Less in your head.</h2>
+    <div class="grid">
+      <div><h3>Words, not icons</h3><p>The time, the date and up to six apps you chose. Nothing bright, nothing with a badge on it.</p></div>
+      <div><h3>Quiet mode</h3><p>Only your basic apps are there: calls, texts, camera, maps, calendar. The rest are out of sight until you turn it off.</p></div>
+      <div><h3>Silenced notifications</h3><p>Notifications from every other app are dismissed as they arrive. Read the list later, when you choose to.</p></div>
+      <div><h3>A pause before opening</h3><p>Mark an app and it waits ten seconds before it opens. Often that is long enough to change your mind.</p></div>
+      <div><h3>Blocks you cannot undo</h3><p>Block an app for an hour, a day or a week. It is gone until the time is up.</p></div>
+      <div><h3>Type to open</h3><p>Swipe up and type two letters. When one app is left, it opens. Swipe left for the camera, right for the phone.</p></div>
+      <div><h3>Black and white, everywhere</h3><p>One switch drains the colour from every app on the phone, not only the home screen.</p></div>
+      <div><h3>Three looks</h3><p>Black, white or purple. Try them with the switch at the top of this page.</p></div>
+      <div><h3>Nothing leaves the phone</h3><p>No account, no ads, no analytics, no internet permission. The code is public.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="caps">Install</div>
+    <h2>Three steps.</h2>
+    <ol class="steps">
+      <li>Download the file on your phone and open it. Android asks you to allow the install.</li>
+      <li>Press the home button, choose Quiet, then Always.</li>
+      <li>Hold the home screen to pick your basic apps and let Quiet silence notifications.</li>
+    </ol>
+    <p class="small">Needs Android 8 or newer. This is an early version, installed from a file and not from the Play Store. To go back, pick your old home app under Settings › Apps › Default apps.</p>
+  </section>
+</main>
+
+<footer class="caps">
+  <span>Quiet</span>
+  <a href="https://github.com/alex-quiterio/quiet-phone">GitHub</a>
+</footer>
+
+<script>
+  const root = document.documentElement;
+  const buttons = document.querySelectorAll('.looks button');
+  function setLook(look) {
+    root.dataset.look = look;
+    buttons.forEach(b => b.setAttribute('aria-pressed', b.dataset.set === look));
+    document.querySelector('meta[name=theme-color]').content =
+      getComputedStyle(root).getPropertyValue('--bg').trim();
+    try { localStorage.setItem('look', look); } catch (e) {}
+  }
+  buttons.forEach(b => b.addEventListener('click', () => setLook(b.dataset.set)));
+  try { const saved = localStorage.getItem('look'); if (saved) setLook(saved); } catch (e) {}
+
+  function tick() {
+    const now = new Date();
+    document.getElementById('clock').textContent =
+      now.getHours() + ':' + String(now.getMinutes()).padStart(2, '0');
+    document.getElementById('date').textContent =
+      now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+  }
+  tick();
+  setInterval(tick, 10000);
+</script>
+</body>
+</html>

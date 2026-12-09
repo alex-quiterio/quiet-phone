@@ -1,0 +1,9 @@
+<resources>
+    <!-- Kept in step with the Look enum in Store.kt. -->
+    <color name="black_bg">#000000</color>
+    <color name="black_fg">#FFFFFF</color>
+    <color name="white_bg">#FFFFFF</color>
+    <color name="white_fg">#000000</color>
+    <color name="purple_bg">#120A21</color>
+    <color name="purple_fg">#E9DFFF</color>
+</resources>
