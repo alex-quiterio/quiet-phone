@@ -9,6 +9,9 @@ shot() { sleep 2; adb exec-out screencap -p > "shots/$1.png"; }
 home() { adb shell am start -W -n dev.quiet.phone/.ui.HomeActivity > /dev/null; }
 
 adb install -r quiet.apk
+# The emulator has a hardware keyboard and hides the on-screen one. A phone
+# does not, so show it here too.
+adb shell settings put secure show_ime_with_hard_keyboard 1
 adb logcat -c
 
 home

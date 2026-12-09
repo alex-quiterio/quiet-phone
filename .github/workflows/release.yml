@@ -7,6 +7,9 @@ name: Release
 # publishes a GitHub release with the APK attached, named with its version
 # (quiet-0.2.apk). The download button on
 # the website always points at the newest release.
+#
+# Do not push changes to the workflow files while a release is running:
+# GitHub then refuses to create the release tag (HTTP 403).
 on:
   push:
     tags: ["v*"]
