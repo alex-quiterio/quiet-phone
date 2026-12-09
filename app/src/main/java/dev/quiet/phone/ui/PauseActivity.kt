@@ -1,7 +1,6 @@
-package dev.quiet.phone
+package dev.quiet.phone.ui
 
 import android.app.Activity
-import android.content.ComponentName
 import android.graphics.Typeface
 import android.os.Bundle
 import android.os.CountDownTimer
@@ -10,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
+import dev.quiet.phone.domain.AppId
 
 /**
  * A plain screen that counts down before an app opens, for apps marked
@@ -19,12 +19,11 @@ class PauseActivity : Activity() {
     private var timer: CountDownTimer? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        val look = Store(this).look
+        val look = Look.chosen(this)
         setTheme(look.style)
         super.onCreate(savedInstanceState)
-        val component = intent.getStringExtra(EXTRA_COMPONENT)
-            ?.let { ComponentName.unflattenFromString(it) }
-        if (component == null) {
+        val app = intent.getStringExtra(EXTRA_APP)
+        if (app == null) {
             finish()
             return
         }
@@ -44,11 +43,11 @@ class PauseActivity : Activity() {
             letterSpacing = 0.18f
         }
         val count = text(96f, look.fg, "sans-serif-thin")
-        val open = text(24f, look.fg).apply {
+        val go = text(24f, look.fg).apply {
             text = "open"
             visibility = View.INVISIBLE
             setOnClickListener {
-                launch(component)
+                open(AppId(app))
                 finish()
             }
         }
@@ -64,24 +63,27 @@ class PauseActivity : Activity() {
             fitsSystemWindows = true
         }
         val wrap = ViewGroup.LayoutParams.WRAP_CONTENT
-        for (view in listOf(name, count, open, leave)) column.addView(view, wrap, wrap)
+        for (view in listOf(name, count, go, leave)) {
+            column.addView(view, wrap, wrap)
+        }
         setContentView(column)
 
-        timer = object : CountDownTimer(Store.PAUSE_SECONDS * 1000L, 250) {
+        timer = object : CountDownTimer(SECONDS * 1000L, 250) {
             override fun onTick(left: Long) {
                 val now = ((left + 999) / 1000).toString()
-                if (count.text.toString() == now) return
-                // Each number breathes in.
-                count.text = now
-                count.alpha = 0.25f
-                count.animate().alpha(1f).setDuration(600)
+                if (count.text.toString() != now) {
+                    // Each number breathes in.
+                    count.text = now
+                    count.alpha = 0.25f
+                    count.animate().alpha(1f).setDuration(600)
+                }
             }
 
             override fun onFinish() {
                 count.text = "0"
-                open.alpha = 0f
-                open.visibility = View.VISIBLE
-                open.animate().alpha(1f).setDuration(500)
+                go.alpha = 0f
+                go.visibility = View.VISIBLE
+                go.animate().alpha(1f).setDuration(500)
             }
         }.start()
     }
@@ -92,7 +94,8 @@ class PauseActivity : Activity() {
     }
 
     companion object {
-        const val EXTRA_COMPONENT = "component"
+        const val EXTRA_APP = "app"
         const val EXTRA_LABEL = "label"
+        const val SECONDS = 10
     }
 }

@@ -2,6 +2,7 @@ plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
     id("org.jlleitschuh.gradle.ktlint")
+    id("io.gitlab.arturbosch.detekt")
 }
 
 android {
@@ -12,8 +13,9 @@ android {
         applicationId = "dev.quiet.phone"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "0.1"
+        // A release passes its own number and name: -PversionCode=7 -PversionName=0.2
+        versionCode = (findProperty("versionCode") as String?)?.toInt() ?: 1
+        versionName = (findProperty("versionName") as String?) ?: "dev"
     }
 
     buildTypes {
@@ -42,4 +44,14 @@ android {
 ktlint {
     version.set("1.5.0")
     android.set(true)
+}
+
+// detekt: more checks, among them that every `if` has braces. See config/detekt.yml.
+detekt {
+    buildUponDefaultConfig = true
+    config.setFrom(rootProject.file("config/detekt.yml"))
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
 }

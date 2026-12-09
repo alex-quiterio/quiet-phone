@@ -9,10 +9,7 @@
       content="Quiet turns an Android phone into a plain tool: words instead of icons, only your basic apps, and no notifications from the rest."
     />
     <meta name="theme-color" content="#000000" />
-    <link
-      rel="icon"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%23fff'/%3E%3C/svg%3E"
-    />
+    <link rel="icon" href="logo.svg" type="image/svg+xml" />
     <style>
       :root {
         --bg: #000;
@@ -79,11 +76,8 @@
         gap: 12px;
         text-decoration: none;
       }
-      .mark i {
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        background: var(--fg);
+      .mark svg {
+        display: block;
       }
       .looks {
         display: flex;
@@ -262,7 +256,13 @@
   </head>
   <body>
     <header>
-      <a class="mark caps" href="#top"><i></i>Quiet</a>
+      <a class="mark caps" href="#top">
+        <svg viewBox="30 30 48 48" width="22" height="22" aria-hidden="true">
+          <circle cx="52" cy="52" r="14" fill="none" stroke="currentColor" stroke-width="4" />
+          <path d="M61 61 70 70" stroke="currentColor" stroke-width="4" stroke-linecap="round" />
+        </svg>
+        Quiet
+      </a>
       <div class="looks caps" role="group" aria-label="Look">
         <button data-set="black" aria-pressed="true">Black</button>
         <button data-set="white" aria-pressed="false">White</button>

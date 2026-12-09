@@ -1,16 +1,30 @@
-name: Build
+name: Release
 
+# The only place the APK is built. Start it in one of two ways:
+#   - Actions tab > Release > Run workflow, and type a version such as 0.2
+#   - push a tag such as v0.2
+# It checks the code, builds the APK, tries it on an emulator, and only then
+# publishes a GitHub release with quiet.apk attached. The download button on
+# the website always points at the newest release.
 on:
   push:
-    branches: [main]
     tags: ["v*"]
-  pull_request:
   workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, without the v (for example 0.2)
+        required: true
 
 permissions:
   contents: read
 
+env:
+  TAG: ${{ inputs.version && format('v{0}', inputs.version) || github.ref_name }}
+
 jobs:
+  check:
+    uses: ./.github/workflows/check.yml
+
   apk:
     runs-on: ubuntu-latest
     steps:
@@ -22,33 +36,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.11.1
-      - name: Build the debug APK
-        run: gradle assembleDebug --no-daemon
+      - name: Build the APK
+        run: gradle assembleDebug --no-daemon -PversionName="${TAG#v}" -PversionCode="$GITHUB_RUN_NUMBER"
       - name: Name the file
         run: cp app/build/outputs/apk/debug/app-debug.apk quiet.apk
       - uses: actions/upload-artifact@v4
         with:
           name: quiet-apk
           path: quiet.apk
-
-  # Style and Android checks. To fix style findings, run the Format workflow.
-  lint:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 21
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 8.11.1
-      - name: Kotlin style (ktlint)
-        run: gradle ktlintCheck --no-daemon
-      - name: Android Lint
-        run: gradle lintDebug --no-daemon
-      - name: Web page, docs and workflows (Prettier)
-        run: npx --yes prettier@3 --check .
 
   # Installs the APK on an emulator, opens each screen and keeps a
   # screenshot of it. Fails if the app crashes.
@@ -79,11 +74,8 @@ jobs:
           name: screenshots
           path: shots
 
-  # A tag such as v0.1 publishes the APK as a release, which is what the
-  # download button on the website points at.
-  release:
-    if: startsWith(github.ref, 'refs/tags/v')
-    needs: [smoke, lint]
+  publish:
+    needs: [check, smoke]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -91,8 +83,8 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: quiet-apk
-      - name: Publish the release
+      - name: Publish the release with the APK attached
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$GITHUB_REF_NAME" quiet.apk --title "Quiet $GITHUB_REF_NAME" --generate-notes
+        run: gh release create "$TAG" quiet.apk --target "$GITHUB_SHA" --title "Quiet ${TAG#v}" --generate-notes

@@ -1,0 +1,25 @@
+# detekt: checks on top of ktlint. The rule that matters most here is the
+# first one: every `if` has braces, on one line or many.
+style:
+  BracesOnIfStatements:
+    active: true
+    singleLine: always
+    multiLine: always
+  BracesOnWhenStatements:
+    active: false
+  MagicNumber:
+    active: false
+  ReturnCount:
+    active: false
+  MaxLineLength:
+    active: false
+
+complexity:
+  active: false
+
+exceptions:
+  active: false
+
+empty-blocks:
+  EmptyFunctionBlock:
+    ignoreOverridden: true

@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Installs quiet.apk on the running emulator, walks through the main
 # screens, saves a screenshot of each into shots/, and fails if the app
-# crashed. Run by the smoke job in .github/workflows/build.yml.
+# crashed. Run by the smoke job in .github/workflows/release.yml.
 set -euo pipefail
 
 mkdir -p shots
 shot() { sleep 2; adb exec-out screencap -p > "shots/$1.png"; }
-home() { adb shell am start -W -n dev.quiet.phone/.HomeActivity > /dev/null; }
+home() { adb shell am start -W -n dev.quiet.phone/.ui.HomeActivity > /dev/null; }
 
 adb install -r quiet.apk
 adb logcat -c
@@ -31,10 +31,8 @@ shot 4-options
 adb shell input keyevent KEYCODE_BACK
 
 # The pause screen, opened the way the launcher opens it.
-adb shell am start -W -n dev.quiet.phone/.HomeActivity > /dev/null
+adb shell am start -W -n dev.quiet.phone/.ui.HomeActivity > /dev/null
 shot 5-home-again
-
-adb logcat -d -s Quiet || true
 
 if adb logcat -d | grep -A 12 "FATAL EXCEPTION"; then
   echo "The app crashed."
