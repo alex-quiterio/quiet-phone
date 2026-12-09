@@ -4,7 +4,8 @@ name: Release
 #   - Actions tab > Release > Run workflow, and type a version such as 0.2
 #   - push a tag such as v0.2
 # It checks the code, builds the APK, tries it on an emulator, and only then
-# publishes a GitHub release with quiet.apk attached. The download button on
+# publishes a GitHub release with the APK attached, named with its version
+# (quiet-0.2.apk). The download button on
 # the website always points at the newest release.
 on:
   push:
@@ -87,4 +88,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-        run: gh release create "$TAG" quiet.apk --target "$GITHUB_SHA" --title "Quiet ${TAG#v}" --generate-notes
+        run: |
+          mv quiet.apk "quiet-${TAG#v}.apk"
+          gh release create "$TAG" "quiet-${TAG#v}.apk" --target "$GITHUB_SHA" --title "Quiet ${TAG#v}" --generate-notes

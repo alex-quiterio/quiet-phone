@@ -6,7 +6,7 @@
 
 **A plain home screen for Android. Words instead of icons, only your basic apps, no notifications from the rest.**
 
-[Website](https://alex-quiterio.github.io/quiet-phone/) · [Download the APK](https://github.com/alex-quiterio/quiet-phone/releases/latest/download/quiet.apk) · [All releases](https://github.com/alex-quiterio/quiet-phone/releases)
+[Website](https://alex-quiterio.github.io/quiet-phone/) · [Download the APK](https://github.com/alex-quiterio/quiet-phone/releases/latest) · [All releases](https://github.com/alex-quiterio/quiet-phone/releases)
 
 [![Check](https://github.com/alex-quiterio/quiet-phone/actions/workflows/check.yml/badge.svg)](https://github.com/alex-quiterio/quiet-phone/actions/workflows/check.yml)
 [![Latest release](https://img.shields.io/github/v/release/alex-quiterio/quiet-phone?color=000000&label=release)](https://github.com/alex-quiterio/quiet-phone/releases/latest)
@@ -44,8 +44,8 @@ you can switch back at any time.
 
 ## Install
 
-1. On the phone, download [quiet.apk](https://github.com/alex-quiterio/quiet-phone/releases/latest/download/quiet.apk)
-   and open it. Android asks you to allow the install.
+1. On the phone, open the [newest release](https://github.com/alex-quiterio/quiet-phone/releases/latest), download the file
+   named like `quiet-0.2.apk` and open it. Android asks you to allow the install.
 2. Press the home button, choose **Quiet**, then **Always**.
 3. On Android 13 or newer: Settings › Apps › Quiet › the three dots ›
    **Allow restricted settings**. Android asks this of every app installed
@@ -157,8 +157,8 @@ The APK is built in one place only: the **Release** workflow. Open the
 Actions tab, pick **Release**, press **Run workflow** and type a version
 such as `0.2` (or push a tag such as `v0.2`). It runs the checks, builds
 the APK, tries it on an emulator, and then publishes a GitHub release with
-`quiet.apk` attached. The download links above always point at the newest
-release.
+the APK attached, named with its version (`quiet-0.2.apk`). The download
+links above always point at the newest release.
 
 Each release is signed with a fresh debug key, so to move from one version
 to the next you uninstall Quiet first. A fixed signing key would remove

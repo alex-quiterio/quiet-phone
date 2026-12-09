@@ -282,7 +282,8 @@
           <div class="actions">
             <a
               class="button"
-              href="https://github.com/alex-quiterio/quiet-phone/releases/latest/download/quiet.apk"
+              id="download"
+              href="https://github.com/alex-quiterio/quiet-phone/releases/latest"
               >Download for Android</a
             >
             <a class="plain" href="https://github.com/alex-quiterio/quiet-phone">Read the code</a>
@@ -449,6 +450,21 @@
       }
       tick();
       setInterval(tick, 10000);
+
+      // The APK's name carries its version (quiet-0.2.apk), so ask GitHub for
+      // the newest release and point the button straight at its file. Until
+      // that answer comes, or if it never does, the button opens the release page.
+      fetch("https://api.github.com/repos/alex-quiterio/quiet-phone/releases/latest")
+        .then((response) => response.json())
+        .then((release) => {
+          const apk = (release.assets || []).find((asset) => asset.name.endsWith(".apk"));
+          if (apk) {
+            const button = document.getElementById("download");
+            button.href = apk.browser_download_url;
+            button.textContent = "Download for Android · " + release.tag_name;
+          }
+        })
+        .catch(() => {});
     </script>
   </body>
 </html>
