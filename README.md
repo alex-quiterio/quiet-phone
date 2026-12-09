@@ -27,21 +27,21 @@ you can switch back at any time.
 
 ## What it does
 
-|                                 |                                                                                        |
-| ------------------------------- | -------------------------------------------------------------------------------------- |
-| **Words, not icons**            | The time, the date and up to six apps you chose.                                       |
-| **Quiet mode**                  | Only your basic apps are shown: calls, texts, camera, maps, calendar.                  |
-| **Silenced notifications**      | Notifications from every other app are dismissed as they arrive. Read the list later.  |
-| **A pause before opening**      | A marked app waits 10 seconds before it opens.                                         |
-| **A daily allowance**           | 5, 15, 30 or 60 minutes of an app a day. Then it closes and is blocked until midnight. |
-| **Blocks you cannot undo**      | Block an app for 1 hour, 2 hours, 24 hours or 7 days.                                  |
-| **Night mode**                  | In the hours you set, only the phone and the clock are left and the screen goes dark.  |
-| **Your own names**              | Rename any app. "instagram" can become "do you need this?".                            |
-| **Two taps to lock**            | Tap the empty home screen twice. A small count shows today's unlocks.                  |
-| **Black and white, everywhere** | One switch drains the colour from every app on the phone.                              |
-| **Three looks**                 | Black, white or purple.                                                                |
-| **A quiet fractal** | A faint Julia set behind the words, turning once around in a day. Switch it off under **Background**. |
-| **Nothing leaves the phone**    | No account, no ads, no analytics, no internet permission.                              |
+|                                 |                                                                                                       |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| **Words, not icons**            | The time, the date and up to six apps you chose.                                                      |
+| **Quiet mode**                  | Only your basic apps are shown: calls, texts, camera, maps, calendar.                                 |
+| **Silenced notifications**      | Notifications from every other app are dismissed as they arrive. Read the list later.                 |
+| **A pause before opening**      | A marked app waits 10 seconds before it opens.                                                        |
+| **A daily allowance**           | 5, 15, 30 or 60 minutes of an app a day. Then it closes and is blocked until midnight.                |
+| **Blocks you cannot undo**      | Block an app for 1 hour, 2 hours, 24 hours or 7 days.                                                 |
+| **Night mode**                  | In the hours you set, only the phone and the clock are left and the screen goes dark.                 |
+| **Your own names**              | Rename any app. "instagram" can become "do you need this?".                                           |
+| **Two taps to lock**            | Tap the empty home screen twice. A small count shows today's unlocks.                                 |
+| **Black and white, everywhere** | One switch drains the colour from every app on the phone.                                             |
+| **Three looks**                 | Black, white or purple.                                                                               |
+| **A quiet fractal**             | A faint Julia set behind the words, turning once around in a day. Switch it off under **Background**. |
+| **Nothing leaves the phone**    | No account, no ads, no analytics, no internet permission.                                             |
 
 ## Install
 
