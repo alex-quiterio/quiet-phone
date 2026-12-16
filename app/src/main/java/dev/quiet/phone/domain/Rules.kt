@@ -1,4 +1,5 @@
 package dev.quiet.phone.domain
+import java.util.Calendar
 
 /** What the phone is doing right now. Night wins over quiet. */
 enum class Mode { NIGHT, QUIET, OPEN }
@@ -21,12 +22,21 @@ data class Rules(
     val basic: Set<AppId>,
     val night: NightSchedule?,
     val nightPackages: Set<String>,
+    val quietSchedule: QuietSchedule?,
     val blockedUntil: Map<AppId, Long>
 ) {
     fun mode(at: Moment): Mode = when {
         night?.covers(at.hour) == true -> Mode.NIGHT
+        quietSchedule?.covers(at.hour, dayOfWeek(at)) == true -> Mode.QUIET
         quietMode -> Mode.QUIET
         else -> Mode.OPEN
+    }
+
+    /** Convert a Moment's millis to a day-of-week (1=Sunday … 7=Saturday). */
+    private fun Moment.dayOfWeek(): Int {
+        val calendar = Calendar.getInstance()
+        calendar.timeInMillis = this.millis
+        return calendar.get(Calendar.DAY_OF_WEEK) // 1 = Sunday, 7 = Saturday
     }
 
     /** True while any app's notifications are dismissed: in quiet or night mode, or during a block. */

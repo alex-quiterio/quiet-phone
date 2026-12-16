@@ -219,6 +219,9 @@ class PrefsStore(context: Context, private val clock: Clock) :
         const val UNLOCKS = "unlocks"
         const val USED = "used:"
         const val DEFAULT_NIGHT_END = 7
+const val QUIET_START = "quietStart"
+const val QUIET_END = "quietEnd"
+const val QUIET_DAYS = "quietDays"
         const val MAX_SILENCED = 50
         val RULE_KEYS = setOf(QUIET, BASIC, BLOCKED, NIGHT_START, NIGHT_END)
     }
